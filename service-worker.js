@@ -1,4 +1,4 @@
-const CACHE_NAME='naf-socio-pwa-v3';
+const CACHE_NAME='naf-socio-pwa-v4';
 const STATIC_ASSETS=['./socio-app.html','./css/socio-app.css','./manifest.webmanifest','./icons/icon-192.svg','./icons/icon-512.svg','./imagens/logo.png'];
 
 self.addEventListener('install',event=>{
@@ -13,7 +13,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
 
-  const dynamic=['/js/socio-app.js','/js/supabase-client.js','/js/supabase-config.js','/service-worker.js'];
+  const dynamic=['/js/socio-app.js','/js/dr-arbitro.js','/js/supabase-client.js','/js/supabase-config.js','/service-worker.js'];
   if(dynamic.some(path=>url.pathname.endsWith(path))){
     event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match(req)));
     return;
