@@ -997,6 +997,12 @@
     try { await renderIntegratedAdmin(); } catch (e) { console.error(e); }
     try { await loadMember(); } catch (e) { console.error(e); }
 
+    // Ligações provenientes da app móvel podem abrir diretamente esta secção.
+    if (window.location.hash === '#dr-arbitro') {
+      const memberTab = document.querySelector('.socio-tabs [data-tab="dr-arbitro"]');
+      if (memberTab && !memberTab.hidden) memberTab.click();
+    }
+
     return true;
   }
 
