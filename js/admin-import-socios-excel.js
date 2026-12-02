@@ -142,17 +142,17 @@
       const number=Number(numberText);
       const name=String(record[h.nome]??'').trim();
       const email=String(record[h.email]??'').trim().toLowerCase();
-      const modality=canonicalModality(record[h.modalidade]);
+      const modalidadeFinal=canonicalModality(record[h.modalidade]);
       const categoryRaw=h.categoria?String(record[h.categoria]??'').trim():'';
-      const category=modality?canonicalCategory(modality,categoryRaw):null;
+      const category=modalidadeFinal?canonicalCategory(modalidadeFinal,categoryRaw):null;
       let error='';
       if(!name) error='Linha '+line+': Nome Completo vazio.';
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0||number===9999) error='Linha '+line+': Nº de Sócio inválido.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
-      else if(!modality) error='Linha '+line+': Modalidade inválida. Usa Futebol ou Futsal.';
-      else if(categoryRaw&&!category) error='Linha '+line+': Categoria "'+categoryRaw+'" inválida para '+modality+'.';
+      else if(!modalidadeFinal) error='Linha '+line+': Modalidade inválida. Usa Futebol ou Futsal.';
+      else if(categoryRaw&&!category) error='Linha '+line+': Categoria "'+categoryRaw+'" inválida para '+modalidadeFinal+'.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
       if(!error&&h.data_nascimento&&record[h.data_nascimento]!==''&&record[h.data_nascimento]!==null&&!birth) error='Linha '+line+': Data de Nascimento inválida.';
       if(error) {errors.push(error);return;}
@@ -163,7 +163,7 @@
         numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif:text('nif'),
         data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:text('cartao_cidadao'),
         profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
-        codigo_postal:text('codigo_postal'),modalidade:modality,categoria:category,
+        codigo_postal:text('codigo_postal'),modalidade:modalidadeFinal,categoria:category,
         associacao_futebol:text('associacao_futebol')
       });
     });
