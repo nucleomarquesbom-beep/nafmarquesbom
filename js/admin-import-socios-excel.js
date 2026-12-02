@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-
   let rows = [];
   const $ = id => document.getElementById(id);
   const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -8,152 +7,258 @@
   const aliases = {
     numero_socio:['Nº de Sócio','Nº Sócio','Nº Socio','Número Sócio','Numero Socio','numero_socio'],
     nome:['Nome Completo','Nome completo','Nome','nome'],
-    nif:['NIF'],
-    data_nascimento:['Data de Nascimento','Data Nascimento','Nascimento'],
-    naturalidade:['Naturalidade'],
-    cartao_cidadao:['Cartão de Cidadão','Cartao de Cidadao','Cartão Cidadão','CC'],
-    profissao:['Profissão','Profissao'],
-    morada:['Morada Completa','Morada'],
-    localidade:['Localidade'],
-    codigo_postal:['Código Postal','Codigo Postal','CódigoPostal'],
-    telemovel:['Telemóvel','Telemovel','Telefone'],
-    email:['Email','E-mail'],
-    modalidade:['Modalidade'],
-    categoria:['Categoria'],
+    nif:['NIF'], data_nascimento:['Data de Nascimento','Data Nascimento','Nascimento'],
+    naturalidade:['Naturalidade'], cartao_cidadao:['Cartão de Cidadão','Cartao de Cidadao','Cartão Cidadão','CC'],
+    profissao:['Profissão','Profissao'], morada:['Morada Completa','Morada'],
+    localidade:['Localidade'], codigo_postal:['Código Postal','Codigo Postal','CódigoPostal'],
+    telemovel:['Telemóvel','Telemovel','Telefone'], email:['Email','E-mail'],
+    modalidade:['Modalidade'], categoria:['Categoria'],
     associacao_futebol:['Associação Distrital','Associacao Distrital','Associação de Futebol','Associacao Futebol']
   };
-
   const categorias = {
     Futebol:['C1','C2','C3','C4','C4 Core','C5','C6','C7','Cj','CF1','CF2','CF3','CF4','Observador'],
     Futsal:['C1','C2','C3','C4','C5','C6','C7','Cj','CFF1','CFF2','Observador']
   };
 
-  function findHeader(headers, names) {
-    const m = new Map(headers.map(h => [norm(h), h]));
-    return names.map(norm).map(n => m.get(n)).find(Boolean) || null;
+  function findHeader(headers,names) {
+    const map=new Map(headers.map(h=>[norm(h),h]));
+    return names.map(norm).map(n=>map.get(n)).find(Boolean)||null;
   }
-
-  function datePT(v) {
-    if (!v) return null;
-    const s = String(v).trim();
-    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
-      const [y,m,d]=s.split('-');
-      return `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+  function canonicalModality(value) {
+    const v=norm(value);
+    if(v==='futebol') return 'Futebol';
+    if(v==='futsal') return 'Futsal';
+    return null;
+  }
+  function canonicalCategory(modality,value) {
+    if(!value) return null;
+    return categorias[modality]?.find(c=>norm(c)===norm(value))||null;
+  }
+  function datePT(value) {
+    if(value===null||value===undefined||value==='') return null;
+    if(value instanceof Date&&!Number.isNaN(value.getTime())) {
+      const y=value.getFullYear(),m=value.getMonth()+1,d=value.getDate();
+      return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
     }
-    const m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-    return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : null;
+    if(typeof value==='number'&&window.XLSX?.SSF?.parse_date_code) {
+      const p=XLSX.SSF.parse_date_code(value);
+      if(p?.y&&p?.m&&p?.d) return p.y+'-'+String(p.m).padStart(2,'0')+'-'+String(p.d).padStart(2,'0');
+    }
+    const s=String(value).trim();
+    let y,m,d,match=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(match) [,y,m,d]=match;
+    else {
+      match=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+      if(!match) return null;
+      [,d,m,y]=match;
+    }
+    const year=Number(y),month=Number(m),day=Number(d);
+    const check=new Date(Date.UTC(year,month-1,day));
+    if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day) return null;
+    return year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
   }
-
-  function result(msg, type='success') {
+  function setStatus(message) {
+    const el=$('admin-excel-socios-status');
+    if(el) el.textContent=message;
+  }
+  function result(message,type='success') {
     const el=$('admin-excel-socios-result');
-    if (!el) return;
-    el.textContent=msg; el.className=`admin-result ${type}`; el.hidden=false;
+    if(!el) return;
+    el.textContent=message;
+    el.className='admin-result '+type;
+    el.hidden=false;
   }
-
-  async function xlsx() {
-    if (window.XLSX) return;
-    await new Promise((ok,no)=>{
-      const s=document.createElement('script');
-      s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
-      s.onload=ok; s.onerror=()=>no(new Error('Não foi possível carregar o leitor Excel.'));
-      document.head.appendChild(s);
+  async function loadXlsx() {
+    if(window.XLSX) return;
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const timeout=setTimeout(()=>{
+        script.remove();
+        reject(new Error('O leitor Excel não respondeu em 15 segundos. Verifica a ligação à Internet ou se a rede bloqueia o servidor do leitor Excel.'));
+      },15000);
+      script.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      script.onload=()=>{clearTimeout(timeout);resolve();};
+      script.onerror=()=>{clearTimeout(timeout);reject(new Error('Não foi possível carregar o leitor Excel. A rede poderá estar a bloquear o servidor externo.'));};
+      document.head.appendChild(script);
     });
+  }
+  function renderPreview(validRows,errors) {
+    const preview=$('admin-excel-socios-preview');
+    if(!preview) return;
+    preview.replaceChildren();
+    const addLine=(label,values,isError=false)=>{
+      const line=document.createElement('div');
+      line.className='admin-excel-preview-row'+(isError?' admin-excel-error':'');
+      const strong=document.createElement('strong');
+      strong.textContent=label;
+      line.appendChild(strong);
+      values.forEach(value=>{
+        const span=document.createElement('span');
+        span.textContent=String(value??'');
+        line.appendChild(span);
+      });
+      preview.appendChild(line);
+    };
+    validRows.slice(0,100).forEach(r=>addLine(r.numero_socio,[r.nome,r.email,r.modalidade+' · '+(r.categoria||'Sem categoria')]));
+    errors.slice(0,100).forEach(e=>addLine('ERRO',[e],true));
+    if(!validRows.length&&!errors.length) {
+      const empty=document.createElement('div');
+      empty.className='admin-loading';
+      empty.textContent='Não foram encontrados registos no ficheiro.';
+      preview.appendChild(empty);
+    }
   }
 
   async function preview() {
     const file=$('admin-socios-excel-file')?.files?.[0];
-    if(!file) throw new Error('Seleciona o ficheiro Excel.');
-    await xlsx();
-
-    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true,raw:false});
-    const ws=wb.Sheets[wb.SheetNames[0]];
-    const data=XLSX.utils.sheet_to_json(ws,{defval:''});
-    if(!data.length) throw new Error('A primeira folha está vazia.');
-
-    const headers=Object.keys(data[0]);
-    const h={};
-    for(const k of Object.keys(aliases)) h[k]=findHeader(headers,aliases[k]);
-
-    for(const k of ['numero_socio','nome','email','modalidade'])
-      if(!h[k]) throw new Error(`Falta a coluna obrigatória: ${aliases[k][0]}.`);
-
-    const seen=new Set(), errors=[];
+    if(!file) throw new Error('Seleciona primeiro o ficheiro Excel.');
     rows=[];
+    const importButton=$('admin-excel-socios-import');
+    if(importButton) importButton.disabled=true;
+    setStatus('A carregar o leitor Excel…');
+    await loadXlsx();
+    setStatus('A ler a primeira folha e a validar os registos…');
+    const workbook=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true,raw:true});
+    const firstSheet=workbook.SheetNames?.[0];
+    if(!firstSheet) throw new Error('O ficheiro não contém folhas de cálculo.');
+    const matrix=XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet],{header:1,defval:'',raw:true,blankrows:true});
+    if(!matrix.length||!matrix[0]?.length) throw new Error('A primeira folha está vazia.');
 
-    data.forEach((r,i)=>{
-      const line=i+2;
-      const n=Number(String(r[h.numero_socio]??'').trim());
-      const nome=String(r[h.nome]??'').trim();
-      const email=String(r[h.email]??'').trim().toLowerCase();
-      const modalidade=String(r[h.modalidade]??'').trim();
-      const categoria=String(r[h.categoria]??'').trim();
+    const headers=matrix[0].map(v=>String(v??'').trim());
+    const h={};
+    for(const key of Object.keys(aliases)) h[key]=findHeader(headers,aliases[key]);
+    for(const key of ['numero_socio','nome','email','modalidade']) {
+      if(!h[key]) throw new Error('Falta a coluna obrigatória: '+aliases[key][0]+'.');
+    }
 
-      if(!nome) return errors.push(`Linha ${line}: Nome Completo vazio.`);
-      if(!Number.isInteger(n)||n<=0||n===9999) return errors.push(`Linha ${line}: Nº de Sócio inválido.`);
-      if(!/^\S+@\S+\.\S+$/.test(email)) return errors.push(`Linha ${line}: Email inválido.`);
-      if(seen.has(String(n))) return errors.push(`Linha ${line}: Nº de Sócio ${n} repetido.`);
-      if(!categorias[modalidade]) return errors.push(`Linha ${line}: Modalidade "${modalidade}" inválida.`);
-      if(categoria && !categorias[modalidade].some(c=>norm(c)===norm(categoria)))
-        return errors.push(`Linha ${line}: Categoria "${categoria}" inválida para ${modalidade}.`);
-
-      const nascimento=h.data_nascimento ? datePT(r[h.data_nascimento]) : null;
-      if(h.data_nascimento && r[h.data_nascimento] && !nascimento)
-        return errors.push(`Linha ${line}: Data de Nascimento inválida.`);
-
-      seen.add(String(n));
-      const text=k=>h[k] ? String(r[h[k]]??'').trim() || null : null;
-
-      rows.push({
-        numero_socio:n,nome,email,telemovel:text('telemovel'),
-        nif:text('nif'),data_nascimento:nascimento,naturalidade:text('naturalidade'),
-        cartao_cidadao:text('cartao_cidadao'),profissao:text('profissao'),
-        morada:text('morada'),localidade:text('localidade'),codigo_postal:text('codigo_postal'),
-        modalidade,categoria:categoria || null,associacao_futebol:text('associacao_futebol')
+    const seenNumbers=new Set(),seenEmails=new Set(),errors=[],validRows=[];
+    const dataRows=matrix.slice(1);
+    dataRows.forEach((values,index)=>{
+      const record={};
+      headers.forEach((header,col)=>{record[header]=values[col]??'';});
+      if(headers.every(header=>String(record[header]??'').trim()==='')) return;
+      const line=index+2;
+      const numberText=String(record[h.numero_socio]??'').trim();
+      const number=Number(numberText);
+      const name=String(record[h.nome]??'').trim();
+      const email=String(record[h.email]??'').trim().toLowerCase();
+      const modality=canonicalModality(record[h.modalidade]);
+      const categoryRaw=h.categoria?String(record[h.categoria]??'').trim():'';
+      const category=modality?canonicalCategory(modality,categoryRaw):null;
+      let error='';
+      if(!name) error='Linha '+line+': Nome Completo vazio.';
+      else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0||number===9999) error='Linha '+line+': Nº de Sócio inválido.';
+      else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
+      else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
+      else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
+      else if(!modality) error='Linha '+line+': Modalidade inválida. Usa Futebol ou Futsal.';
+      else if(categoryRaw&&!category) error='Linha '+line+': Categoria "'+categoryRaw+'" inválida para '+modality+'.';
+      const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
+      if(!error&&h.data_nascimento&&record[h.data_nascimento]!==''&&record[h.data_nascimento]!==null&&!birth) error='Linha '+line+': Data de Nascimento inválida.';
+      if(error) {errors.push(error);return;}
+      seenNumbers.add(String(number));
+      seenEmails.add(email);
+      const text=key=>h[key]?String(record[h[key]]??'').trim()||null:null;
+      validRows.push({
+        numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif:text('nif'),
+        data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:text('cartao_cidadao'),
+        profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
+        codigo_postal:text('codigo_postal'),modalidade,categoria:category,
+        associacao_futebol:text('associacao_futebol')
       });
     });
 
-    $('admin-excel-socios-summary').textContent=`${data.length} linhas · ${rows.length} válidas · ${errors.length} erros`;
-    $('admin-excel-socios-preview').innerHTML=[
-      ...rows.slice(0,100).map(r=>`<div class="admin-excel-preview-row"><strong>${r.numero_socio}</strong><span>${r.nome}</span><span>${r.email}</span><span>${r.modalidade} · ${r.categoria || 'Sem categoria'}</span></div>`),
-      ...errors.slice(0,50).map(e=>`<div class="admin-excel-preview-row admin-excel-error"><strong>ERRO</strong><span>${e}</span></div>`)
-    ].join('') || '<div class="admin-loading">Sem dados.</div>';
-
-    $('admin-excel-socios-import').disabled=rows.length===0||errors.length>0;
-    if(errors.length) throw new Error('Corrige os erros indicados antes de importar.');
-    result('Excel validado. Pode iniciar a importação.');
+    rows=errors.length?[]:validRows;
+    const summary=$('admin-excel-socios-summary');
+    if(summary) summary.textContent=dataRows.filter(row=>row.some(v=>String(v??'').trim()!=='')).length+' linhas · '+validRows.length+' válidas · '+errors.length+' erros';
+    renderPreview(validRows,errors);
+    if(importButton) importButton.disabled=rows.length===0||errors.length>0;
+    if(errors.length) {
+      setStatus('Validação concluída com erros. Corrige as linhas indicadas e volta a validar.');
+      throw new Error('O ficheiro contém erros. Não foi iniciada qualquer importação.');
+    }
+    if(!validRows.length) throw new Error('Não foram encontrados sócios para importar.');
+    result('Ficheiro validado com sucesso: '+validRows.length+' sócio(s).','success');
+    setStatus('Validação concluída. Podes importar os sócios.');
   }
 
   async function importRows() {
-    if(!rows.length) throw new Error('Valida primeiro o Excel.');
-    const sb=window.__NAF_SUPABASE||window.supabaseClient;
-    if(!sb) throw new Error('Ligação ao Supabase indisponível.');
+    if(!rows.length) throw new Error('Valida primeiro o ficheiro Excel.');
+    const client=window.__NAF_SUPABASE||window.supabaseClient;
+    if(!client) throw new Error('Ligação ao Supabase indisponível. Atualiza a página e inicia sessão novamente.');
+    const button=$('admin-excel-socios-import');
+    const previewButton=$('admin-socios-excel-preview-btn');
+    const batch=[...rows],failedRows=[],failures=[];
+    let created=0;
+    if(button) {button.disabled=true;button.textContent='A importar…';}
+    if(previewButton) previewButton.disabled=true;
+    const progress=$('admin-excel-socios-progress');
+    if(progress) progress.value=0;
 
-    const btn=$('admin-excel-socios-import');
-    btn.disabled=true; btn.textContent='A importar…';
-
-    let ok=0,fail=0,failures=[];
-    for(let i=0;i<rows.length;i++){
-      try{
-        const {data,error}=await sb.functions.invoke('criar-socio',{body:rows[i]});
-        if(error) throw new Error(error.message||'Erro na função criar-socio.');
-        if(data?.error) throw new Error(data.error);
-        ok++;
-      }catch(e){ fail++; failures.push(`${rows[i].numero_socio} — ${rows[i].nome}: ${e.message||e}`); }
-      $('admin-excel-socios-progress').value=Math.round(((i+1)/rows.length)*100);
-      $('admin-excel-socios-status').textContent=`${i+1}/${rows.length} processados`;
+    for(let i=0;i<batch.length;i++) {
+      const member=batch[i];
+      setStatus('A criar o sócio '+(i+1)+' de '+batch.length+': '+member.nome);
+      try {
+        const {data,error}=await client.functions.invoke('criar-socio',{body:member});
+        if(error) throw new Error(data?.error||error.message||'Erro na função criar-socio.');
+        if(!data?.success) throw new Error(data?.error||'O servidor não confirmou a criação do sócio.');
+        created++;
+      } catch(error) {
+        failedRows.push(member);
+        failures.push(member.numero_socio+' — '+member.nome+': '+(error?.message||String(error)));
+      }
+      if(progress) progress.value=Math.round(((i+1)/batch.length)*100);
     }
 
-    rows=[];
-    btn.disabled=true; btn.textContent='Importar sócios';
-    $('admin-socios-excel-file').value='';
-    result(`Importação concluída: ${ok} criado(s), ${fail} com erro.${failures.length?' '+failures.slice(0,8).join(' | '):''}`,fail?'error':'success');
+    rows=failedRows;
+    if(button) {button.disabled=!rows.length;button.textContent=rows.length?'Repetir importação dos que falharam':'Importar sócios';}
+    if(previewButton) previewButton.disabled=false;
+    if(created) {
+      try {await window.loadMembers?.();}
+      catch(error) {console.warn('Sócios criados; não foi possível atualizar a lista automaticamente.',error);}
+    }
+    if(failedRows.length) {
+      setStatus('Importação terminada: '+created+' criados e '+failedRows.length+' por resolver. Os registos com erro ficaram disponíveis para nova tentativa.');
+      result('Criados: '+created+'. Com erro: '+failedRows.length+'. '+failures.slice(0,10).join(' | '),'error');
+    } else {
+      rows=[];
+      const file=$('admin-socios-excel-file');
+      if(file) file.value='';
+      setStatus('Importação concluída: '+created+' sócio(s) criado(s).');
+      result('Importação concluída com sucesso: '+created+' sócio(s) criado(s) e convites enviados.','success');
+    }
   }
 
-  function init(){
-    if(!$('admin-socios-excel-panel')||$('admin-socios-excel-panel').dataset.excelBound) return;
-    $('admin-socios-excel-panel').dataset.excelBound='1';
-    $('admin-excel-socios-preview-btn')?.addEventListener('click',()=>preview().catch(e=>result(e.message,'error')));
-    $('admin-excel-socios-import')?.addEventListener('click',()=>importRows().catch(e=>result(e.message,'error')));
+  function init() {
+    const panel=$('admin-socios-excel-panel');
+    if(!panel||panel.dataset.excelBound==='1') return;
+    panel.dataset.excelBound='1';
+    $('admin-socios-excel-file')?.addEventListener('change',event=>{
+      rows=[];
+      const file=event.target.files?.[0];
+      const importButton=$('admin-excel-socios-import');
+      if(importButton) importButton.disabled=true;
+      const summary=$('admin-excel-socios-summary');
+      if(summary) summary.textContent='';
+      $('admin-excel-socios-preview')?.replaceChildren();
+      const resultBox=$('admin-excel-socios-result');
+      if(resultBox) resultBox.hidden=true;
+      if($('admin-excel-socios-progress')) $('admin-excel-socios-progress').value=0;
+      setStatus(file?'Ficheiro selecionado: '+file.name+'. Clica em «Validar Excel».':'A aguardar ficheiro.');
+    });
+    $('admin-socios-excel-preview-btn')?.addEventListener('click',()=>{
+      preview().catch(error=>{
+        setStatus('Não foi possível validar o ficheiro.');
+        result(error?.message||String(error),'error');
+      });
+    });
+    $('admin-excel-socios-import')?.addEventListener('click',()=>{
+      importRows().catch(error=>{
+        setStatus('Não foi possível iniciar a importação.');
+        result(error?.message||String(error),'error');
+      });
+    });
   }
-  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',init,{once:true}):init();
+  window.bindAdminSociosExcel=init;
+  init();
 })();
