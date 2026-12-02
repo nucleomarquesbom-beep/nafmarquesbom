@@ -163,7 +163,7 @@
         numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif:text('nif'),
         data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:text('cartao_cidadao'),
         profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
-        codigo_postal:text('codigo_postal'),modalidade,categoria:category,
+        codigo_postal:text('codigo_postal'),modalidade:modality,categoria:category,
         associacao_futebol:text('associacao_futebol')
       });
     });
