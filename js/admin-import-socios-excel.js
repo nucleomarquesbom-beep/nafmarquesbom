@@ -145,9 +145,9 @@
       const email=String(record[h.email]??'').trim().toLowerCase();
       // Sem email não é possível criar o utilizador/convite: ignorar apenas esta linha.
       if(!email) { skippedWithoutEmail++; return; }
-      const modalidadeFinal=canonicalModality(record[h.modalidade]);
+      const modalidadeFinal=canonicalModality(record[h.modalidade]); // Valor inválido fica em branco.
       const categoryRaw=h.categoria?String(record[h.categoria]??'').trim():'';
-      const category=modalidadeFinal?canonicalCategory(modalidadeFinal,categoryRaw):null;
+      const category=modalidadeFinal?canonicalCategory(modalidadeFinal,categoryRaw):null; // Categoria/modalidade inválidas ficam em branco.
       let error='';
       if(!name) error='Linha '+line+': Nome Completo vazio.';
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
@@ -168,7 +168,7 @@
       const ccRaw=text('cartao_cidadao');
       const cc=ccRaw&&/^\\d{8}\\d[A-Z]{2}\\d$/i.test(ccRaw.replace(/[\\s-]/g,''))?ccRaw.replace(/[\\s-]/g,'').toUpperCase():null;
       validRows.push({
-        numero_socio:number,nome,email,telemovel:text('telemovel'),nif,
+        numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif,
         data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:cc,
         profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
         codigo_postal:codigoPostal,modalidade:modalidadeFinal,categoria:category,
