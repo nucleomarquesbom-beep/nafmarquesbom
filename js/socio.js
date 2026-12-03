@@ -481,7 +481,7 @@ async function loadIntegratedAdmin() {
         await loadScriptOnce('js/admin-config.js?v=20260905-admin1');
         await loadScriptOnce('js/admin.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-criar-socio.js?v=20260905-admin1');
-        await loadScriptOnce('js/admin-import-socios-excel.js?v=20261203-excel-normalize-fix4');
+        await loadScriptOnce('js/admin-import-socios-excel.js?v=20261203-excel-normalize-fix5');
         await loadScriptOnce('js/admin-quotas-manual.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-excel.js?v=20260905-admin1');
         await loadScriptOnce('js/dr-arbitro.js?v=20260905-admin1');
