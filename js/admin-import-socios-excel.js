@@ -147,7 +147,8 @@
       const category=modalidadeFinal?canonicalCategory(modalidadeFinal,categoryRaw):null;
       let error='';
       if(!name) error='Linha '+line+': Nome Completo vazio.';
-      else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0||number===9999) error='Linha '+line+': Nº de Sócio inválido.';
+      else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
+      else if(number===9999) error='Linha '+line+': O número 9999 está reservado para o Núcleo e não pode ser importado como sócio.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
@@ -175,7 +176,7 @@
     if(importButton) importButton.disabled=rows.length===0||errors.length>0;
     if(errors.length) {
       setStatus('Validação concluída com erros. Corrige as linhas indicadas e volta a validar.');
-      throw new Error('O ficheiro contém erros. Não foi iniciada qualquer importação.');
+      throw new Error('Foram encontrados '+errors.length+' erro(s): '+errors.slice(0,8).join(' | ')+(errors.length>8?' | … e mais '+(errors.length-8)+' erro(s).':'')+' A importação não foi iniciada.');
     }
     if(!validRows.length) throw new Error('Não foram encontrados sócios para importar.');
     result('Ficheiro validado com sucesso: '+validRows.length+' sócio(s).','success');
