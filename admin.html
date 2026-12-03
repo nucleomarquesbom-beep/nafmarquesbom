@@ -157,6 +157,7 @@
             <option value="ativo">Ativos</option>
             <option value="inativo">Inativos</option>
           </select>
+          <select id="member-registration" class="admin-filter" aria-label="Filtrar registo no site"><option value="">Todos os registos</option><option value="registered">Já se registaram</option><option value="pending">Por ativar</option><option value="no-account">Sem conta</option></select>
           <button id="btn-select-all" type="button" class="admin-small-btn">Selecionar todos</button>
           <button id="btn-clear-selection" type="button" class="admin-small-btn">Limpar</button>
           <button id="btn-send-overdue-selected" type="button" class="admin-small-btn primary">Enviar avisos de quotas</button>
@@ -169,9 +170,9 @@
         <div class="admin-table-wrap">
           <table class="admin-table">
             <thead>
-              <tr><th></th><th>Nº</th><th>Nome</th><th>Email</th><th>Estado</th><th>Quotas</th><th>Pontos</th><th>Ações</th></tr>
+              <tr><th></th><th>Nº</th><th>Nome</th><th>Email</th><th>Estado</th><th>Registo no site</th><th>Quotas</th><th>Pontos</th><th>Ações</th></tr>
             </thead>
-            <tbody id="members-body"><tr><td colspan="8" class="admin-loading">A carregar…</td></tr></tbody>
+            <tbody id="members-body"><tr><td colspan="9" class="admin-loading">A carregar…</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -421,7 +422,7 @@ Núcleo de Árbitros de Futebol Marques Bom</textarea></label>
 <p>Email: <a href="mailto:nucleomarquesbom@gmail.com">nucleomarquesbom@gmail.com</a></p><p>Fundado em 1987</p><p class="rgpd-footer-link"><a href="rgpd.html">Proteção de Dados</a></p></div></footer>
 
 <script src="js/admin-config.js?v=20260905-admin1"></script>
-<script src="js/admin.js?v=20260905-admin1"></script>
+<script src="js/admin.js?v=20261203-registo-site1"></script>
 <script src="js/admin-import-socios-excel.js?v=20261203-email-optional-fix6" defer></script>
 <script src="js/admin-excel.js?v=20261016-sharedclient1" defer></script>
 <script src="js/admin-criar-socio.js?v=20261016-sharedclient1" defer></script>
