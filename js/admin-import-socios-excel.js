@@ -155,8 +155,6 @@
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
-      else if(!modalidadeFinal) error='Linha '+line+': Modalidade inválida. Usa Futebol ou Futsal.';
-      else if(categoryRaw&&!category) error='Linha '+line+': Categoria "'+categoryRaw+'" inválida para '+modalidadeFinal+'.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
       if(error) {errors.push(error);return;}
       seenNumbers.add(String(number));
