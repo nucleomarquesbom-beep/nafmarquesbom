@@ -199,7 +199,7 @@
     const button=$('admin-excel-socios-import');
     const previewButton=$('admin-socios-excel-preview-btn');
     const batch=[...rows],failedRows=[],failures=[];
-    let created=0,skippedExistingEmail=0;
+    let created=0,skippedExistingEmail=0,skippedExistingNumber=0;
     if(button) {button.disabled=true;button.textContent='A importar…';}
     if(previewButton) previewButton.disabled=true;
     const progress=$('admin-excel-socios-progress');
@@ -236,6 +236,8 @@
         }
         if(/email .*já está associado a um sócio/i.test(message)) {
           skippedExistingEmail++;
+        } else if(/número de sócio .*já existe/i.test(message)) {
+          skippedExistingNumber++;
         } else {
           failedRows.push(member);
           failures.push(member.numero_socio+' — '+member.nome+': '+message);
@@ -258,14 +260,14 @@
     }
     if(failedRows.length) {
       const rateLimited=failures.some(message=>/limite de envio de convites atingido/i.test(message));
-      setStatus(rateLimited?'Importação pausada por limite de envio de convites. As linhas pendentes ficaram guardadas para retomar.':'Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+failedRows.length+' por resolver.');
-      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Pendentes/com erro: '+failedRows.length+'. '+(rateLimited?'O Supabase atingiu o limite de envio de convites. Aguarda a reposição do limite antes de retomar. ':'')+failures.slice(0,10).join(' | '),'error');
+      setStatus(rateLimited?'Importação pausada por limite de envio de convites. As linhas pendentes ficaram guardadas para retomar.':'Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado, '+skippedExistingNumber+' ignorados por número já existente e '+failedRows.length+' por resolver.');
+      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Ignorados por número já existente: '+skippedExistingNumber+'. Pendentes/com erro: '+failedRows.length+'. '+(rateLimited?'O Supabase atingiu o limite de envio de convites. Aguarda a reposição do limite antes de retomar. ':'')+failures.slice(0,10).join(' | '),'error');
     } else {
       rows=[];
       const file=$('admin-socios-excel-file');
       if(file) file.value='';
-      setStatus('Importação concluída: '+created+' criados e '+skippedExistingEmail+' ignorados por email já registado.');
-      result('Importação concluída: '+created+' sócio(s) criado(s); '+skippedExistingEmail+' linha(s) ignorada(s) porque o email já estava associado a um registo.','success');
+      setStatus('Importação concluída: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+skippedExistingNumber+' ignorados por número já existente.');
+      result('Importação concluída: '+created+' sócio(s) criado(s); '+skippedExistingEmail+' linha(s) ignorada(s) por email já registado e '+skippedExistingNumber+' por número já existente.','success');
     }
   }
 
