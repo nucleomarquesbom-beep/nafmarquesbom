@@ -155,7 +155,7 @@
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
       else if(number===9999) error='Linha '+line+': O número 9999 está reservado para o Núcleo e não pode ser importado como sócio.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
-      else if(!phone||!/^\\+?[0-9][0-9 ()-]{7,18}$/.test(phone)||phone.replace(/\\D/g,'').length<9) error='Linha '+line+': Nº de telefone obrigatório e inválido.';
+      else if(!phone||!/^\\+?[0-9][0-9 ()-]{7,18}$/.test(phone)||phone.replace(/\D/g,'').length<9) error='Linha '+line+': Nº de telefone obrigatório e inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
@@ -164,12 +164,12 @@
       seenEmails.add(email);
       const text=key=>h[key]?String(record[h[key]]??'').trim()||null:null;
       const nifRaw=text('nif');
-      const nif=nifRaw&&/^\\d{9}$/.test(nifRaw.replace(/\\s/g,''))?nifRaw.replace(/\\s/g,''):null;
+      const nif=nifRaw&&/^\d{9}$/.test(nifRaw.replace(/\s/g,''))?nifRaw.replace(/\s/g,''):null;
       const postalRaw=text('codigo_postal');
-      const postalMatch=postalRaw&&postalRaw.match(/^(\\d{4})-?(\\d{3})$/);
+      const postalMatch=postalRaw&&postalRaw.match(/^(\d{4})-?(\d{3})$/);
       const codigoPostal=postalMatch?postalMatch[1]+'-'+postalMatch[2]:null;
       const ccRaw=text('cartao_cidadao');
-      const cc=ccRaw&&/^\\d{8}\\d[A-Z]{2}\\d$/i.test(ccRaw.replace(/[\\s-]/g,''))?ccRaw.replace(/[\\s-]/g,'').toUpperCase():null;
+      const cc=ccRaw&&/^\d{8}\d[A-Z]{2}\d$/i.test(ccRaw.replace(/[\s-]/g,''))?ccRaw.replace(/[\s-]/g,'').toUpperCase():null;
       validRows.push({
         numero_socio:number,nome:name,email,telemovel:phone,nif,
         data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:cc,
