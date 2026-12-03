@@ -37,11 +37,20 @@
 
   async function loadMembers() {
     const body=$('members-body');
-    if(body) body.innerHTML='<tr><td colspan="8" class="admin-loading">A carregar…</td></tr>';
+    if(body) body.innerHTML='<tr><td colspan="9" class="admin-loading">A carregar…</td></tr>';
     if(!state.supabase) throw new Error('Ligação ao Supabase indisponível.');
     const {data,error}=await state.supabase.rpc('admin_listar_socios');
     if(error) throw error;
     const members=(data||[]).map(m=>normalizeMember(m));
+    const {data:registrationData,error:registrationError}=await state.supabase.rpc('admin_listar_estado_registos');
+    if(registrationError) throw registrationError;
+    const registrationById=new Map((registrationData||[]).map(item=>[String(item.socio_id),item]));
+    for(const member of members){
+      const registration=registrationById.get(String(member.id));
+      member.tem_conta=registration?.tem_conta===true;
+      member.ja_acedeu=registration?.ja_acedeu===true;
+      member.ultimo_acesso_em=registration?.ultimo_acesso_em||null;
+    }
     const ids=members.map(m=>m.id);
     if(ids.length){
       const [{data:points,error:pe},{data:quotas,error:qe}]=await Promise.all([
@@ -61,13 +70,14 @@
   window.loadMembers=loadMembers;
 
   function renderMembers(){
-    const q=($('member-search')?.value||'').trim().toLowerCase(); const status=$('member-status')?.value||''; const selected=new Set([...document.querySelectorAll('.member-check:checked')].map(x=>x.value));
-    const rows=state.members.filter(m=>{const matchesText=!q||`${m.numero} ${m.nome} ${m.email}`.toLowerCase().includes(q);const matchesStatus=!status||(status==='ativo'?m.ativo:!m.ativo);return matchesText&&matchesStatus;});
+    const q=($('member-search')?.value||'').trim().toLowerCase(); const status=$('member-status')?.value||''; const registrationFilter=$('member-registration')?.value||''; const selected=new Set([...document.querySelectorAll('.member-check:checked')].map(x=>x.value));
+    const rows=state.members.filter(m=>{const matchesText=!q||`${m.numero} ${m.nome} ${m.email}`.toLowerCase().includes(q);const matchesStatus=!status||(status==='ativo'?m.ativo:!m.ativo);const matchesRegistration=!registrationFilter||(registrationFilter==='registered'?m.ja_acedeu:registrationFilter==='pending'?m.tem_conta&&!m.ja_acedeu:!m.tem_conta);return matchesText&&matchesStatus&&matchesRegistration;});
     const body=$('members-body'); if(!body)return;
     body.innerHTML=rows.length?rows.map(m=>{
       const quotaHtml=m.quotas?`<div class="quota-debt"><strong>${money(m.valor_atraso)}</strong><span>${m.meses_atraso} ${m.meses_atraso===1?'mês':'meses'} em atraso</span></div>`:'<span class="quota-ok">Em dia</span>';
-      return `<tr><td><input class="admin-check member-check" type="checkbox" value="${esc(m.id)}" ${selected.has(String(m.id))?'checked':''}></td><td><strong>${esc(m.numero)}</strong></td><td><strong>${esc(m.nome)}</strong></td><td>${esc(m.email||'Sem email')}</td><td>${m.ativo?'<span class="status-ok">Ativo</span>':'<span class="status-off">Inativo</span>'}${m.is_admin?' <span class="admin-badge">Admin</span>':''}</td><td>${quotaHtml}</td><td><strong>${m.pontos}</strong></td><td class="member-actions"><button type="button" class="admin-small-btn primary manual-quota-open" data-id="${esc(m.id)}">Pagamento</button><button type="button" class="admin-small-btn member-number-open" data-id="${esc(m.id)}" data-number="${esc(m.numero)}">Editar nº</button></td></tr>`;
-    }).join(''):'<tr><td colspan="8" class="admin-loading">Nenhum sócio encontrado.</td></tr>';
+      const registrationHtml=m.ja_acedeu?`<span class="status-ok" title="Último acesso: ${esc(m.ultimo_acesso_em||'')}">Já se registou</span>`:m.tem_conta?'<span class="status-off" title="Conta criada, sem primeiro acesso">Por ativar</span>':'<span class="status-off">Sem conta</span>';
+      return `<tr><td><input class="admin-check member-check" type="checkbox" value="${esc(m.id)}" ${selected.has(String(m.id))?'checked':''}></td><td><strong>${esc(m.numero)}</strong></td><td><strong>${esc(m.nome)}</strong></td><td>${esc(m.email||'Sem email')}</td><td>${m.ativo?'<span class="status-ok">Ativo</span>':'<span class="status-off">Inativo</span>'}${m.is_admin?' <span class="admin-badge">Admin</span>':''}</td><td>${registrationHtml}</td><td>${quotaHtml}</td><td><strong>${m.pontos}</strong></td><td class="member-actions"><button type="button" class="admin-small-btn primary manual-quota-open" data-id="${esc(m.id)}">Pagamento</button><button type="button" class="admin-small-btn member-number-open" data-id="${esc(m.id)}" data-number="${esc(m.numero)}">Editar nº</button></td></tr>`;
+    }).join(''):'<tr><td colspan="9" class="admin-loading">Nenhum sócio encontrado.</td></tr>';
     updateSelectedCount();
   }
   function renderFunlearnSelects(){for(const id of ['funlearn-add-member','funlearn-remove-member']){const select=$(id);if(!select)continue;const current=select.value;select.innerHTML=state.members.filter(m=>m.ativo).map(m=>`<option value="${esc(m.id)}">${esc(m.numero)} — ${esc(m.nome)} (${m.pontos} pts)</option>`).join('');if(current&&[...select.options].some(o=>o.value===current))select.value=current;}}
@@ -89,7 +99,7 @@
   async function removeFunlearnPoints(){const socioId=$('funlearn-remove-member')?.value;const points=Number($('funlearn-remove-points')?.value);const reason=$('funlearn-remove-reason')?.value.trim();const member=state.members.find(x=>String(x.id)===String(socioId));if(!member)throw new Error('Seleciona um sócio.');if(!Number.isInteger(points)||points<=0)throw new Error('Os pontos têm de ser positivos.');if(!reason)throw new Error('O motivo é obrigatório.');const result=await state.supabase.rpc('admin_funlearn_retirar_pontos',{p_socio_id:socioId,p_pontos:points,p_motivo:reason});if(result.error)throw result.error;await sendPointsMail(member,'pontos_retirados',{pontos_retirados:points,motivo:reason});show(`Foram retirados ${points} ponto(s) a ${member.nome}. Novo total: ${result.data}.`);$('funlearn-remove-reason').value='';await loadMembers();}
   async function editMemberNumber(id,current){const member=state.members.find(x=>String(x.id)===String(id));if(!member)return;const value=window.prompt(`Novo nº de sócio para ${member.nome}:`,String(current));if(value===null)return;const numero=Number(value.trim());if(!Number.isInteger(numero)||numero<=0||numero===9999)throw new Error('Número inválido.');const duplicate=state.members.find(x=>Number(x.numero)===numero&&String(x.id)!==String(id));if(duplicate)throw new Error(`O nº ${numero} já pertence a ${duplicate.nome}.`);const {error}=await state.supabase.rpc('admin_alterar_numero_socio',{p_socio_id:id,p_novo_numero:numero});if(error)throw error;show(`Nº de sócio alterado para ${numero}.`);await loadMembers();}
   function openManualQuota(id){const select=$('manual-quota-socio');if(select){select.value=String(id);if(select.value!==String(id)){const member=state.members.find(m=>String(m.id)===String(id));if(member){const option=document.createElement('option');option.value=member.id;option.textContent=`${member.numero} — ${member.nome}${member.email?` — ${member.email}`:''}`;select.appendChild(option);select.value=member.id;}}}$('panel-quotas')?.scrollIntoView({behavior:'smooth',block:'start'});$('manual-quota-valor')?.focus();$('manual-quota-valor')?.select();}
-  function exportMembersExcel(){if(!state.members.length){show('Não existem sócios para exportar.','error');return;}const headers=['Nº Sócio','Nome','Email','Telemóvel','Estado','Administrador','Pontos Fun&Learn','Meses em atraso','Valor em atraso'];const lines=[headers.map(excelCell).join('\t')];for(const m of state.members)lines.push([m.numero,m.nome,m.email,m.raw?.telemovel||'',m.ativo?'Ativo':'Inativo',m.is_admin?'Sim':'Não',m.pontos,m.meses_atraso,Number(m.valor_atraso||0).toFixed(2)].map(excelCell).join('\t'));const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'application/vnd.ms-excel;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`socios-${new Date().toISOString().slice(0,10)}.xls`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);show(`${state.members.length} sócio(s) exportado(s) para Excel.`);}
+  function exportMembersExcel(){if(!state.members.length){show('Não existem sócios para exportar.','error');return;}const headers=['Nº Sócio','Nome','Email','Telemóvel','Estado','Registo no site','Último acesso','Administrador','Pontos Fun&Learn','Meses em atraso','Valor em atraso'];const lines=[headers.map(excelCell).join('\t')];for(const m of state.members)lines.push([m.numero,m.nome,m.email,m.raw?.telemovel||'',m.ativo?'Ativo':'Inativo',m.ja_acedeu?'Já se registou':m.tem_conta?'Por ativar':'Sem conta',m.ultimo_acesso_em||'',m.is_admin?'Sim':'Não',m.pontos,m.meses_atraso,Number(m.valor_atraso||0).toFixed(2)].map(excelCell).join('\t'));const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'application/vnd.ms-excel;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`socios-${new Date().toISOString().slice(0,10)}.xls`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);show(`${state.members.length} sócio(s) exportado(s) para Excel.`);}
   function excelCell(value){let text=String(value??'');if(/^[=+\-@]/.test(text))text=`'${text}`;return text.replace(/\t/g,' ').replace(/\r?\n/g,' ').replace(/\r/g,' ');}
   function selectedOverdueIds(){return [...document.querySelectorAll('.member-check:checked')].map(x=>String(x.value)).filter(id=>state.members.some(m=>String(m.id)===id&&m.quotas&&m.email));}
   async function sendOverdueSelected(){
@@ -194,7 +204,7 @@
   function bind(){
     const bindClick=(id,handler)=>$(id)?.addEventListener('click',()=>handler().catch?.(fail));
     bindClick('btn-refresh',loadMembers); bindClick('btn-refresh-list',loadMembers);
-    $('member-search')?.addEventListener('input',renderMembers); $('member-status')?.addEventListener('change',renderMembers);
+    $('member-search')?.addEventListener('input',renderMembers); $('member-status')?.addEventListener('change',renderMembers); $('member-registration')?.addEventListener('change',renderMembers);
     $('btn-select-all')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=true);updateSelectedCount();});
     $('btn-clear-selection')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=false);updateSelectedCount();});
     $('members-body')?.addEventListener('change',updateSelectedCount);
