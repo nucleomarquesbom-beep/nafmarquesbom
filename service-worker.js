@@ -1,4 +1,4 @@
-const CACHE_NAME='naf-socio-pwa-v8';
+const CACHE_NAME='naf-socio-pwa-v9';
 const STATIC_ASSETS=['./socio-app.html','./css/socio-app.css','./manifest.webmanifest','./icons/icon-192.svg','./icons/icon-512.svg','./imagens/logo.png'];
 
 self.addEventListener('install',event=>{
