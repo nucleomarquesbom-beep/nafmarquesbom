@@ -214,31 +214,52 @@
         if(!data?.success) throw new Error(data?.error||'O servidor não confirmou a criação do sócio.');
         created++;
       } catch(error) {
-        let message=String(error?.message||error||'');
-        if(error?.context?.clone) {
-          try { const body=await error.context.clone().json(); if(body?.error) message=String(body.error); }
-          catch {}
+        let message=String(error?.message||error||'Erro desconhecido na criação do sócio.');
+        const response=error?.context;
+        if(response) {
+          try {
+            const copy=typeof response.clone==='function'?response.clone():response;
+            const body=typeof copy.json==='function'?await copy.json():null;
+            if(body?.error||body?.message) message=String(body.error||body.message);
+          } catch {
+            try {
+              const copy=typeof response.clone==='function'?response.clone():response;
+              if(typeof copy.text==='function') {
+                const raw=await copy.text();
+                if(raw) {
+                  try { const body=JSON.parse(raw); message=String(body.error||body.message||raw); }
+                  catch { message=raw; }
+                }
+              }
+            } catch {}
+          }
         }
         if(/email .*já está associado a um sócio/i.test(message)) {
           skippedExistingEmail++;
         } else {
           failedRows.push(member);
           failures.push(member.numero_socio+' — '+member.nome+': '+message);
+          if(/429|rate.?limit|too many requests|limite.*email|limite.*correio/i.test(message)) {
+            failedRows.push(...batch.slice(i+1));
+            failures[failures.length-1]+=' (limite de envio de convites atingido; restantes linhas mantidas para retomar mais tarde)';
+            break;
+          }
         }
       }
       if(progress) progress.value=Math.round(((i+1)/batch.length)*100);
     }
 
     rows=failedRows;
-    if(button) {button.disabled=!rows.length;button.textContent=rows.length?'Repetir importação dos que falharam':'Importar sócios';}
+    if(button) {button.disabled=!rows.length;button.textContent=rows.length?'Retomar importação pendente':'Importar sócios';}
     if(previewButton) previewButton.disabled=false;
     if(created) {
       try {await window.loadMembers?.();}
       catch(error) {console.warn('Sócios criados; não foi possível atualizar a lista automaticamente.',error);}
     }
     if(failedRows.length) {
-      setStatus('Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+failedRows.length+' por resolver.');
-      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Com erro: '+failedRows.length+'. '+failures.slice(0,10).join(' | '),'error');
+      const rateLimited=failures.some(message=>/limite de envio de convites atingido/i.test(message));
+      setStatus(rateLimited?'Importação pausada por limite de envio de convites. As linhas pendentes ficaram guardadas para retomar.':'Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+failedRows.length+' por resolver.');
+      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Pendentes/com erro: '+failedRows.length+'. '+(rateLimited?'O Supabase atingiu o limite de envio de convites. Aguarda a reposição do limite antes de retomar. ':'')+failures.slice(0,10).join(' | '),'error');
     } else {
       rows=[];
       const file=$('admin-socios-excel-file');
