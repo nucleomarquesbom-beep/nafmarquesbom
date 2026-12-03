@@ -20,6 +20,7 @@
     Futsal:['C1','C2','C3','C4','C5','C6','C7','Cj','CFF1','CFF2','Observador']
   };
 
+  function textValue(record,key) { return key?String(record[key]??'').trim():''; }
   function findHeader(headers,names) {
     const map=new Map(headers.map(h=>[norm(h),h]));
     return names.map(norm).map(n=>map.get(n)).find(Boolean)||null;
@@ -143,6 +144,7 @@
       const number=Number(numberText);
       const name=String(record[h.nome]??'').trim();
       const email=String(record[h.email]??'').trim().toLowerCase();
+      const phone=textValue(record,h.telemovel);
       // Sem email não é possível criar o utilizador/convite: ignorar apenas esta linha.
       if(!email) { skippedWithoutEmail++; return; }
       const modalidadeFinal=canonicalModality(record[h.modalidade]); // Valor inválido fica em branco.
@@ -153,6 +155,7 @@
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
       else if(number===9999) error='Linha '+line+': O número 9999 está reservado para o Núcleo e não pode ser importado como sócio.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
+      else if(!phone||!/^\\+?[0-9][0-9 ()-]{7,18}$/.test(phone)||phone.replace(/\\D/g,'').length<9) error='Linha '+line+': Nº de telefone obrigatório e inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
@@ -168,7 +171,7 @@
       const ccRaw=text('cartao_cidadao');
       const cc=ccRaw&&/^\\d{8}\\d[A-Z]{2}\\d$/i.test(ccRaw.replace(/[\\s-]/g,''))?ccRaw.replace(/[\\s-]/g,'').toUpperCase():null;
       validRows.push({
-        numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif,
+        numero_socio:number,nome:name,email,telemovel:phone,nif,
         data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:cc,
         profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
         codigo_postal:codigoPostal,modalidade:modalidadeFinal,categoria:category,
