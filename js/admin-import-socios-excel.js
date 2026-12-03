@@ -155,7 +155,6 @@
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
       else if(number===9999) error='Linha '+line+': O número 9999 está reservado para o Núcleo e não pode ser importado como sócio.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
-      else if(!phone||!/^\\+?[0-9][0-9 ()-]{7,18}$/.test(phone)||phone.replace(/\D/g,'').length<9) error='Linha '+line+': Nº de telefone obrigatório e inválido.';
       else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
@@ -200,7 +199,7 @@
     const button=$('admin-excel-socios-import');
     const previewButton=$('admin-socios-excel-preview-btn');
     const batch=[...rows],failedRows=[],failures=[];
-    let created=0;
+    let created=0,skippedExistingEmail=0;
     if(button) {button.disabled=true;button.textContent='A importar…';}
     if(previewButton) previewButton.disabled=true;
     const progress=$('admin-excel-socios-progress');
@@ -215,8 +214,13 @@
         if(!data?.success) throw new Error(data?.error||'O servidor não confirmou a criação do sócio.');
         created++;
       } catch(error) {
-        failedRows.push(member);
-        failures.push(member.numero_socio+' — '+member.nome+': '+(error?.message||String(error)));
+        const message=String(error?.message||error||'');
+        if(/email .*já está associado a um sócio/i.test(message)) {
+          skippedExistingEmail++;
+        } else {
+          failedRows.push(member);
+          failures.push(member.numero_socio+' — '+member.nome+': '+message);
+        }
       }
       if(progress) progress.value=Math.round(((i+1)/batch.length)*100);
     }
@@ -229,14 +233,14 @@
       catch(error) {console.warn('Sócios criados; não foi possível atualizar a lista automaticamente.',error);}
     }
     if(failedRows.length) {
-      setStatus('Importação terminada: '+created+' criados e '+failedRows.length+' por resolver. Os registos com erro ficaram disponíveis para nova tentativa.');
-      result('Criados: '+created+'. Com erro: '+failedRows.length+'. '+failures.slice(0,10).join(' | '),'error');
+      setStatus('Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+failedRows.length+' por resolver.');
+      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Com erro: '+failedRows.length+'. '+failures.slice(0,10).join(' | '),'error');
     } else {
       rows=[];
       const file=$('admin-socios-excel-file');
       if(file) file.value='';
-      setStatus('Importação concluída: '+created+' sócio(s) criado(s).');
-      result('Importação concluída com sucesso: '+created+' sócio(s) criado(s) e convites enviados.','success');
+      setStatus('Importação concluída: '+created+' criados e '+skippedExistingEmail+' ignorados por email já registado.');
+      result('Importação concluída: '+created+' sócio(s) criado(s); '+skippedExistingEmail+' linha(s) ignorada(s) porque o email já estava associado a um registo.','success');
     }
   }
 
