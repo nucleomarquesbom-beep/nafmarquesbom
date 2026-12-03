@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   let rows = [];
+  let previewSkippedExistingNumber=0;
+  let previewSkippedDuplicateNumber=0;
   const $ = id => document.getElementById(id);
   const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 
@@ -132,8 +134,16 @@
       if(!h[key]) throw new Error('Falta a coluna obrigatória: '+aliases[key][0]+'.');
     }
 
+    const client=window.__NAF_SUPABASE||window.supabaseClient;
+    if(!client) throw new Error('Ligação ao Supabase indisponível. Inicia sessão novamente e volta a validar.');
+    setStatus('A verificar os números de sócio já existentes…');
+    const {data:existingMembers,error:existingError}=await client.rpc('admin_listar_socios');
+    if(existingError) throw new Error('Não foi possível consultar os sócios existentes: '+existingError.message);
+    const existingNumbers=new Set((existingMembers||[]).map(member=>String(Number(member.numero_socio))).filter(value=>value!=='NaN'));
     const seenNumbers=new Set(),seenEmails=new Set(),errors=[],validRows=[];
     let skippedWithoutEmail=0;
+    previewSkippedExistingNumber=0;
+    previewSkippedDuplicateNumber=0;
     const dataRows=matrix.slice(1);
     dataRows.forEach((values,index)=>{
       const record={};
@@ -145,6 +155,16 @@
       const name=String(record[h.nome]??'').trim();
       const email=String(record[h.email]??'').trim().toLowerCase();
       const phone=textValue(record,h.telemovel);
+      // Se o número já existe no site, ignorar a linha inteira sem alterar o registo atual.
+      if(/^\\d+$/.test(numberText)&&Number.isSafeInteger(number)&&existingNumbers.has(String(number))) {
+        previewSkippedExistingNumber++;
+        return;
+      }
+      // Não importar duas vezes o mesmo número dentro do próprio Excel.
+      if(/^\\d+$/.test(numberText)&&Number.isSafeInteger(number)&&seenNumbers.has(String(number))) {
+        previewSkippedDuplicateNumber++;
+        return;
+      }
       // Sem email não é possível criar o utilizador/convite: ignorar apenas esta linha.
       if(!email) { skippedWithoutEmail++; return; }
       const modalidadeFinal=canonicalModality(record[h.modalidade]); // Valor inválido fica em branco.
@@ -155,7 +175,6 @@
       else if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(number)||number<=0) error='Linha '+line+': Nº de Sócio inválido.';
       else if(number===9999) error='Linha '+line+': O número 9999 está reservado para o Núcleo e não pode ser importado como sócio.';
       else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) error='Linha '+line+': Email inválido.';
-      else if(seenNumbers.has(String(number))) error='Linha '+line+': Nº de Sócio '+number+' repetido no ficheiro.';
       else if(seenEmails.has(email)) error='Linha '+line+': Email '+email+' repetido no ficheiro.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
       if(error) {errors.push(error);return;}
@@ -180,16 +199,23 @@
 
     rows=errors.length?[]:validRows;
     const summary=$('admin-excel-socios-summary');
-    if(summary) summary.textContent=dataRows.filter(row=>row.some(v=>String(v??'').trim()!=='')).length+' linhas · '+validRows.length+' válidas · '+skippedWithoutEmail+' ignoradas sem email · '+errors.length+' erros';
+    if(summary) summary.textContent=dataRows.filter(row=>row.some(v=>String(v??'').trim()!=='')).length+' linhas · '+validRows.length+' novas para importar · '+previewSkippedExistingNumber+' já existentes no site · '+previewSkippedDuplicateNumber+' números repetidos no Excel · '+skippedWithoutEmail+' sem email · '+errors.length+' erros';
     renderPreview(validRows,errors);
     if(importButton) importButton.disabled=rows.length===0||errors.length>0;
     if(errors.length) {
       setStatus('Validação concluída com erros. Corrige as linhas indicadas e volta a validar.');
       throw new Error('Foram encontrados '+errors.length+' erro(s): '+errors.slice(0,8).join(' | ')+(errors.length>8?' | … e mais '+(errors.length-8)+' erro(s).':'')+' A importação não foi iniciada.');
     }
-    if(!validRows.length) throw new Error('Não foram encontrados sócios para importar.');
-    result('Ficheiro validado com sucesso: '+validRows.length+' sócio(s).','success');
-    setStatus('Validação concluída. Podes importar os sócios.');
+    if(!validRows.length) {
+      if(previewSkippedExistingNumber||previewSkippedDuplicateNumber||skippedWithoutEmail) {
+        result('Não há novos sócios para criar. Foram ignorados '+previewSkippedExistingNumber+' números que já existem no site, '+previewSkippedDuplicateNumber+' números repetidos no Excel e '+skippedWithoutEmail+' linhas sem email. Os registos existentes não foram alterados.','success');
+        setStatus('Validação concluída. Não existem novos registos para importar.');
+        return;
+      }
+      throw new Error('Não foram encontrados sócios para importar.');
+    }
+    result('Ficheiro validado: '+validRows.length+' novos sócios. Ignorados nesta validação: '+previewSkippedExistingNumber+' números já existentes e '+previewSkippedDuplicateNumber+' números repetidos no Excel.','success');
+    setStatus('Validação concluída. Só serão criados os números que ainda não existem no site.');
   }
 
   async function importRows() {
@@ -199,7 +225,7 @@
     const button=$('admin-excel-socios-import');
     const previewButton=$('admin-socios-excel-preview-btn');
     const batch=[...rows],failedRows=[],failures=[];
-    let created=0,skippedExistingEmail=0,skippedExistingNumber=0;
+    let created=0,skippedExistingEmail=0,skippedExistingNumber=previewSkippedExistingNumber+previewSkippedDuplicateNumber;
     if(button) {button.disabled=true;button.textContent='A importar…';}
     if(previewButton) previewButton.disabled=true;
     const progress=$('admin-excel-socios-progress');
@@ -260,14 +286,14 @@
     }
     if(failedRows.length) {
       const rateLimited=failures.some(message=>/limite de envio de convites atingido/i.test(message));
-      setStatus(rateLimited?'Importação pausada por limite de envio de convites. As linhas pendentes ficaram guardadas para retomar.':'Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado, '+skippedExistingNumber+' ignorados por número já existente e '+failedRows.length+' por resolver.');
-      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Ignorados por número já existente: '+skippedExistingNumber+'. Pendentes/com erro: '+failedRows.length+'. '+(rateLimited?'O Supabase atingiu o limite de envio de convites. Aguarda a reposição do limite antes de retomar. ':'')+failures.slice(0,10).join(' | '),'error');
+      setStatus(rateLimited?'Importação pausada por limite de envio de convites. As linhas pendentes ficaram guardadas para retomar.':'Importação terminada: '+created+' criados, '+skippedExistingEmail+' ignorados por email e '+skippedExistingNumber+' ignorados por número já existente/repetido. '+failedRows.length+' por resolver.');
+      result('Criados: '+created+'. Ignorados por email já registado: '+skippedExistingEmail+'. Ignorados por número já existente/repetido: '+skippedExistingNumber+'. Pendentes/com erro: '+failedRows.length+'. '+(rateLimited?'O Supabase atingiu o limite de envio de convites. Aguarda a reposição do limite antes de retomar. ':'')+failures.slice(0,10).join(' | '),'error');
     } else {
       rows=[];
       const file=$('admin-socios-excel-file');
       if(file) file.value='';
-      setStatus('Importação concluída: '+created+' criados, '+skippedExistingEmail+' ignorados por email já registado e '+skippedExistingNumber+' ignorados por número já existente.');
-      result('Importação concluída: '+created+' sócio(s) criado(s); '+skippedExistingEmail+' linha(s) ignorada(s) por email já registado e '+skippedExistingNumber+' por número já existente.','success');
+      setStatus('Importação concluída: '+created+' criados, '+skippedExistingEmail+' ignorados por email e '+skippedExistingNumber+' números já existentes/repetidos.');
+      result('Importação concluída: '+created+' sócio(s) criado(s); '+skippedExistingEmail+' linha(s) ignorada(s) por email já registado e '+skippedExistingNumber+' por número já existente/repetido. Os dados dos sócios que já existiam não foram alterados.','success');
     }
   }
 
