@@ -214,7 +214,11 @@
         if(!data?.success) throw new Error(data?.error||'O servidor não confirmou a criação do sócio.');
         created++;
       } catch(error) {
-        const message=String(error?.message||error||'');
+        let message=String(error?.message||error||'');
+        if(error?.context?.clone) {
+          try { const body=await error.context.clone().json(); if(body?.error) message=String(body.error); }
+          catch {}
+        }
         if(/email .*já está associado a um sócio/i.test(message)) {
           skippedExistingEmail++;
         } else {
