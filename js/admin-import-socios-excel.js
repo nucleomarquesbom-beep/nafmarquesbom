@@ -156,12 +156,12 @@
       const email=String(record[h.email]??'').trim().toLowerCase();
       const phone=textValue(record,h.telemovel);
       // Se o número já existe no site, ignorar a linha inteira sem alterar o registo atual.
-      if(/^\\d+$/.test(numberText)&&Number.isSafeInteger(number)&&existingNumbers.has(String(number))) {
+      if(/^\d+$/.test(numberText)&&Number.isSafeInteger(number)&&existingNumbers.has(String(number))) {
         previewSkippedExistingNumber++;
         return;
       }
       // Não importar duas vezes o mesmo número dentro do próprio Excel.
-      if(/^\\d+$/.test(numberText)&&Number.isSafeInteger(number)&&seenNumbers.has(String(number))) {
+      if(/^\d+$/.test(numberText)&&Number.isSafeInteger(number)&&seenNumbers.has(String(number))) {
         previewSkippedDuplicateNumber++;
         return;
       }
