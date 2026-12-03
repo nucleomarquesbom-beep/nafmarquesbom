@@ -132,6 +132,7 @@
     }
 
     const seenNumbers=new Set(),seenEmails=new Set(),errors=[],validRows=[];
+    let skippedWithoutEmail=0;
     const dataRows=matrix.slice(1);
     dataRows.forEach((values,index)=>{
       const record={};
@@ -142,6 +143,8 @@
       const number=Number(numberText);
       const name=String(record[h.nome]??'').trim();
       const email=String(record[h.email]??'').trim().toLowerCase();
+      // Sem email não é possível criar o utilizador/convite: ignorar apenas esta linha.
+      if(!email) { skippedWithoutEmail++; return; }
       const modalidadeFinal=canonicalModality(record[h.modalidade]);
       const categoryRaw=h.categoria?String(record[h.categoria]??'').trim():'';
       const category=modalidadeFinal?canonicalCategory(modalidadeFinal,categoryRaw):null;
@@ -155,23 +158,29 @@
       else if(!modalidadeFinal) error='Linha '+line+': Modalidade inválida. Usa Futebol ou Futsal.';
       else if(categoryRaw&&!category) error='Linha '+line+': Categoria "'+categoryRaw+'" inválida para '+modalidadeFinal+'.';
       const birth=h.data_nascimento?datePT(record[h.data_nascimento]):null;
-      if(!error&&h.data_nascimento&&record[h.data_nascimento]!==''&&record[h.data_nascimento]!==null&&!birth) error='Linha '+line+': Data de Nascimento inválida.';
       if(error) {errors.push(error);return;}
       seenNumbers.add(String(number));
       seenEmails.add(email);
       const text=key=>h[key]?String(record[h[key]]??'').trim()||null:null;
+      const nifRaw=text('nif');
+      const nif=nifRaw&&/^\\d{9}$/.test(nifRaw.replace(/\\s/g,''))?nifRaw.replace(/\\s/g,''):null;
+      const postalRaw=text('codigo_postal');
+      const postalMatch=postalRaw&&postalRaw.match(/^(\\d{4})-?(\\d{3})$/);
+      const codigoPostal=postalMatch?postalMatch[1]+'-'+postalMatch[2]:null;
+      const ccRaw=text('cartao_cidadao');
+      const cc=ccRaw&&/^\\d{8}\\d[A-Z]{2}\\d$/i.test(ccRaw.replace(/[\\s-]/g,''))?ccRaw.replace(/[\\s-]/g,'').toUpperCase():null;
       validRows.push({
-        numero_socio:number,nome:name,email,telemovel:text('telemovel'),nif:text('nif'),
-        data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:text('cartao_cidadao'),
+        numero_socio:number,nome,email,telemovel:text('telemovel'),nif,
+        data_nascimento:birth,naturalidade:text('naturalidade'),cartao_cidadao:cc,
         profissao:text('profissao'),morada:text('morada'),localidade:text('localidade'),
-        codigo_postal:text('codigo_postal'),modalidade:modalidadeFinal,categoria:category,
+        codigo_postal:codigoPostal,modalidade:modalidadeFinal,categoria:category,
         associacao_futebol:text('associacao_futebol')
       });
     });
 
     rows=errors.length?[]:validRows;
     const summary=$('admin-excel-socios-summary');
-    if(summary) summary.textContent=dataRows.filter(row=>row.some(v=>String(v??'').trim()!=='')).length+' linhas · '+validRows.length+' válidas · '+errors.length+' erros';
+    if(summary) summary.textContent=dataRows.filter(row=>row.some(v=>String(v??'').trim()!=='')).length+' linhas · '+validRows.length+' válidas · '+skippedWithoutEmail+' ignoradas sem email · '+errors.length+' erros';
     renderPreview(validRows,errors);
     if(importButton) importButton.disabled=rows.length===0||errors.length>0;
     if(errors.length) {
