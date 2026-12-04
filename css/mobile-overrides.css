@@ -174,3 +174,63 @@ footer a[href^="mailto:"] {
   max-width:100% !important;
   overflow-x:auto !important;
 }
+
+/* CORREÇÃO DEFINITIVA — lista de sócios na administração
+   Neutraliza o overflow-wrap:anywhere global dentro da tabela.
+   Em ecrãs estreitos, a tabela desloca-se horizontalmente em vez
+   de dividir palavras, etiquetas ou botões em várias linhas. */
+.admin-modern .admin-table-wrap,
+#integrated-admin-host .admin-table-wrap {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-modern table.admin-table,
+#integrated-admin-host table.admin-table {
+  width: max-content !important;
+  min-width: 1180px !important;
+  table-layout: auto !important;
+}
+
+.admin-modern .admin-table th,
+.admin-modern .admin-table td,
+#integrated-admin-host .admin-table th,
+#integrated-admin-host .admin-table td,
+#integrated-admin-host .admin-table .member-actions,
+#integrated-admin-host .admin-table .member-actions * {
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+
+.admin-modern .admin-table .member-actions,
+#integrated-admin-host .admin-table .member-actions {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 6px;
+  min-width: max-content;
+}
+
+.admin-modern .admin-table .admin-permission-cell,
+#integrated-admin-host .admin-table .admin-permission-cell {
+  min-width: max-content;
+  white-space: nowrap !important;
+}
+
+.admin-modern .admin-table .status-ok,
+.admin-modern .admin-table .status-off,
+.admin-modern .admin-table .admin-badge,
+#integrated-admin-host .admin-table .status-ok,
+#integrated-admin-host .admin-table .status-off,
+#integrated-admin-host .admin-table .admin-badge {
+  display: inline-flex !important;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap !important;
+}
+
