@@ -16,8 +16,7 @@
     ['funlearn', 'Fun&Learn'],
     ['dr-arbitro', 'Drº Árbitro'],
     ['questoes', 'Questões'],
-    ['acoes', 'Ações'],
-    ['plano-atividades', 'Plano de Atividades']
+    ['plano-atividades', 'Ações e Plano']
   ];
 
   function injectStyles() {
@@ -113,8 +112,10 @@
         group.classList.toggle('active', group.dataset.adminGroup === name);
       }
 
-      if (name === 'acoes') window.loadAcoesAdmin?.();
-      if (name === 'plano-atividades') window.NAF_PLANO_ATIVIDADES_INIT?.();
+      if (name === 'plano-atividades') {
+        window.loadAcoesAdmin?.();
+        window.NAF_PLANO_ATIVIDADES_INIT?.();
+      }
       if (name === 'questoes') window.loadAdminQuestions?.();
       if (name === 'dr-arbitro') window.NAF_DR_ARBITRO_START?.();
     };
