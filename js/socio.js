@@ -480,7 +480,7 @@ async function loadIntegratedAdmin() {
         }
         await loadScriptOnce('js/admin-config.js?v=20260905-admin1');
         await loadScriptOnce('js/admin.js?v=20261203-registo-site3');
-        await loadScriptOnce('js/admin-plano-atividades.js?v=20261204-plano1');
+        await loadScriptOnce('js/admin-plano-atividades.js?v=20261204-plano2');
         await loadScriptOnce('js/admin-criar-socio.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-import-socios-excel.js?v=20261203-skip-existing-number2');
         await loadScriptOnce('js/admin-quotas-manual.js?v=20260905-admin1');
