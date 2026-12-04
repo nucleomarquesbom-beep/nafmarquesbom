@@ -13,7 +13,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
 
-  const dynamic=['/admin.html','/js/socio-app.js','/js/dr-arbitro.js','/js/supabase-client.js','/js/supabase-config.js','/js/socio.js','/js/admin.js','/js/admin-runtime.js','/js/admin-plano-atividades.js','/js/plano-atividades-public.js','/plano-atividades.html','/js/admin-import-socios-excel.js','/plano-atividades.html','/service-worker.js'];
+  const dynamic=['/admin.html','/js/socio-app.js','/js/dr-arbitro.js','/js/supabase-client.js','/js/supabase-config.js','/js/socio.js','/js/admin.js','/js/admin-runtime.js','/js/acoes-admin.js','/js/admin-plano-atividades.js','/js/plano-atividades-public.js','/plano-atividades.html','/js/admin-import-socios-excel.js','/plano-atividades.html','/service-worker.js'];
   if(dynamic.some(path=>url.pathname.endsWith(path))){
     event.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match(req)));
     return;
