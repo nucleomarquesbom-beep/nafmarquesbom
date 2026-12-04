@@ -162,3 +162,36 @@
     width: 100%;
   }
 }
+
+
+/* ADMINISTRAÇÃO — impedir que palavras e controlos curtos sejam divididos */
+.admin-modern .admin-tab,
+.admin-modern .admin-small-btn,
+.admin-modern .admin-card h2,
+.admin-modern .admin-card h3,
+.admin-modern .admin-card label,
+.admin-modern .admin-card th,
+.admin-modern .admin-card td,
+.admin-modern .admin-badge,
+.admin-modern .status-ok,
+.admin-modern .status-off,
+.admin-modern .quota-ok,
+.admin-modern .admin-permission-button,
+.admin-modern .socio-admin-subtab {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+}
+.admin-modern .admin-table-wrap,
+.admin-modern .admin-preview,
+.admin-modern .admin-excel-socios-preview {
+    overflow-x: auto;
+}
+.admin-modern .admin-card p,
+.admin-modern .admin-help,
+.admin-modern .admin-inline-note {
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+}
