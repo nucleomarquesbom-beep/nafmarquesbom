@@ -486,7 +486,7 @@ async function loadIntegratedAdmin() {
         await loadScriptOnce('js/admin-quotas-manual.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-excel.js?v=20260905-admin1');
         await loadScriptOnce('js/dr-arbitro.js?v=20260905-admin1');
-        await loadScriptOnce('js/acoes-admin.js?v=20260905-admin1');
+        await loadScriptOnce('js/acoes-admin.js?v=20261204-acoes-plano1');
         try { await import(`./admin-questoes.js?v=20260905-admin1`); } catch (questionError) { console.error('Questões administrativas:', questionError); }
         window.NAF_PLANO_ATIVIDADES_INIT?.();
         window.bindAdminSociosExcel?.();
