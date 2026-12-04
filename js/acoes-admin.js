@@ -441,6 +441,7 @@
       };
 
       if (!payload.titulo) throw new Error('Indica o nome da atividade.');
+      if (!payload.data) throw new Error('Indica a data da atividade para a incluir no Plano de Atividades.');
 
       if (id) {
         const { error } = await state.sb
