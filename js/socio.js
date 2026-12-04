@@ -479,7 +479,7 @@ async function loadIntegratedAdmin() {
             await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
         }
         await loadScriptOnce('js/admin-config.js?v=20260905-admin1');
-        await loadScriptOnce('js/admin.js?v=20261204-acoes-plano1');
+        await loadScriptOnce('js/admin.js?v=20261204-resend-registration1');
         await loadScriptOnce('js/admin-plano-atividades.js?v=20261204-plano2');
         await loadScriptOnce('js/admin-criar-socio.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-import-socios-excel.js?v=20261203-skip-existing-number2');
