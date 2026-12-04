@@ -16,7 +16,8 @@
     ['funlearn', 'Fun&Learn'],
     ['dr-arbitro', 'Drº Árbitro'],
     ['questoes', 'Questões'],
-    ['acoes', 'Ações']
+    ['acoes', 'Ações'],
+    ['plano-atividades', 'Plano de Atividades']
   ];
 
   function injectStyles() {
@@ -113,6 +114,7 @@
       }
 
       if (name === 'acoes') window.loadAcoesAdmin?.();
+      if (name === 'plano-atividades') window.NAF_PLANO_ATIVIDADES_INIT?.();
       if (name === 'questoes') window.loadAdminQuestions?.();
       if (name === 'dr-arbitro') window.NAF_DR_ARBITRO_START?.();
     };
