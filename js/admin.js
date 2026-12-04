@@ -76,9 +76,36 @@
     body.innerHTML=rows.length?rows.map(m=>{
       const quotaHtml=m.quotas?`<div class="quota-debt"><strong>${money(m.valor_atraso)}</strong><span>${m.meses_atraso} ${m.meses_atraso===1?'mês':'meses'} em atraso</span></div>`:'<span class="quota-ok">Em dia</span>';
       const registrationHtml=m.ja_acedeu?`<span class="status-ok" title="Último acesso: ${esc(m.ultimo_acesso_em||'')}">Já se registou</span>`:m.tem_conta&&m.ativo?`<button type="button" class="status-off status-resend" data-resend-registration="${esc(m.id)}" title="Reenviar email de registo">Por ativar</button>`:m.tem_conta?'<span class="status-off" title="Conta criada, sem primeiro acesso">Por ativar</span>':'<span class="status-off">Sem conta</span>';
-      return `<tr><td><input class="admin-check member-check" type="checkbox" value="${esc(m.id)}" ${selected.has(String(m.id))?'checked':''}></td><td><strong>${esc(m.numero)}</strong></td><td><strong>${esc(m.nome)}</strong></td><td>${esc(m.email||'Sem email')}</td><td>${m.ativo?'<span class="status-ok">Ativo</span>':'<span class="status-off">Inativo</span>'}${m.is_admin?' <span class="admin-badge">Admin</span>':''}</td><td>${registrationHtml}</td><td>${quotaHtml}</td><td><strong>${m.pontos}</strong></td><td class="member-actions"><button type="button" class="admin-small-btn primary manual-quota-open" data-id="${esc(m.id)}">Pagamento</button><button type="button" class="admin-small-btn member-number-open" data-id="${esc(m.id)}" data-number="${esc(m.numero)}">Editar nº</button></td></tr>`;
+      return `<tr><td><input class="admin-check member-check" type="checkbox" value="${esc(m.id)}" ${selected.has(String(m.id))?'checked':''}></td><td><strong>${esc(m.numero)}</strong></td><td><strong>${esc(m.nome)}</strong></td><td>${esc(m.email||'Sem email')}</td><td>${m.ativo?'<span class="status-ok">Ativo</span>':'<span class="status-off">Inativo</span>'}${m.is_admin?' <span class="admin-badge">Admin</span>':''}</td><td>${registrationHtml}</td><td>${quotaHtml}</td><td><strong>${m.pontos}</strong></td><td class="member-actions"><button type="button" class="admin-small-btn primary manual-quota-open" data-id="${esc(m.id)}">Pagamento</button><button type="button" class="admin-small-btn member-number-open" data-id="${esc(m.id)}" data-number="${esc(m.numero)}">Editar nº</button>${m.is_admin?'':`<button type="button" class="admin-small-btn danger member-remove-open" data-id="${esc(m.id)}">Remover sócio</button>`}</td></tr>`;
     }).join(''):'<tr><td colspan="9" class="admin-loading">Nenhum sócio encontrado.</td></tr>';
     updateSelectedCount();
+  }
+  async function removeMemberFlow(id){
+    const member=state.members.find(m=>String(m.id)===String(id));
+    if(!member) throw new Error('Sócio não encontrado.');
+    if(member.is_admin) throw new Error('Não é permitido remover contas de administrador.');
+    const choice=window.prompt(
+      `Remover sócio: ${member.nome} (nº ${member.numero})\n\n1 — Desativar sócio (mantém todos os dados e histórico)\n2 — Eliminar definitivamente (apaga o registo e o histórico associado)\n\nEscreve 1 ou 2:`,
+      '1'
+    );
+    if(choice===null) return;
+    const mode=choice.trim()==='1'?'desativar':choice.trim()==='2'?'eliminar':null;
+    if(!mode) throw new Error('Opção inválida. Escolhe 1 para desativar ou 2 para eliminar.');
+    const warning=mode==='desativar'
+      ? `Confirmas a desativação de ${member.nome}? O acesso será bloqueado e o histórico será mantido.`
+      : `ATENÇÃO: vais eliminar definitivamente ${member.nome}. O histórico associado (inscrições, pontos, quotas e documentos) também poderá ser apagado. Esta ação não pode ser anulada. Confirmas?`;
+    if(!window.confirm(warning)) return;
+    if(mode==='eliminar' && !window.confirm(`Confirmação final: eliminar definitivamente o sócio nº ${member.numero}?\n\nCarrega em OK apenas se tens a certeza.`)) return;
+    const button=document.querySelector(`.member-remove-open[data-id="${CSS.escape(String(id))}"]`);
+    if(button){button.disabled=true;button.textContent=mode==='desativar'?'A desativar…':'A eliminar…';}
+    try{
+      const result=await invokeEdge('remover-socio',{socio_id:id,acao:mode});
+      show(result?.message||(mode==='desativar'?'Sócio desativado.':'Sócio eliminado definitivamente.'));
+      await loadMembers();
+    }catch(error){
+      if(button){button.disabled=false;button.textContent='Remover sócio';}
+      throw error;
+    }
   }
   function renderFunlearnSelects(){for(const id of ['funlearn-add-member','funlearn-remove-member']){const select=$(id);if(!select)continue;const current=select.value;select.innerHTML=state.members.filter(m=>m.ativo).map(m=>`<option value="${esc(m.id)}">${esc(m.numero)} — ${esc(m.nome)} (${m.pontos} pts)</option>`).join('');if(current&&[...select.options].some(o=>o.value===current))select.value=current;}}
   function updateSelectedCount(){const el=$('selected-count');if(el)el.textContent=`${document.querySelectorAll('.member-check:checked').length} selecionados`;}
@@ -212,7 +239,7 @@
     $('btn-select-all')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=true);updateSelectedCount();});
     $('btn-clear-selection')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=false);updateSelectedCount();});
     $('members-body')?.addEventListener('change',updateSelectedCount);
-    $('members-body')?.addEventListener('click',async e=>{const resend=e.target.closest('[data-resend-registration]');if(resend){const member=state.members.find(m=>String(m.id)===String(resend.dataset.resendRegistration));if(!member)return;resend.disabled=true;resend.textContent='A enviar…';try{const result=await invokeEdge('reenviar-registo',{socio_id:member.id});show(result?.message||`O convite foi colocado na fila para ${member.email}.`);resend.textContent='Email na fila';resend.classList.add('status-resend-queued');}catch(error){fail(error);resend.disabled=false;resend.textContent='Por ativar';}return;}const payment=e.target.closest('.manual-quota-open');if(payment)openManualQuota(payment.dataset.id);const number=e.target.closest('.member-number-open');if(number)editMemberNumber(number.dataset.id,number.dataset.number).catch(fail);});
+    $('members-body')?.addEventListener('click',async e=>{const remove=e.target.closest('[data-id].member-remove-open');if(remove){try{await removeMemberFlow(remove.dataset.id);}catch(error){fail(error);}return;}const resend=e.target.closest('[data-resend-registration]');if(resend){const member=state.members.find(m=>String(m.id)===String(resend.dataset.resendRegistration));if(!member)return;resend.disabled=true;resend.textContent='A enviar…';try{const result=await invokeEdge('reenviar-registo',{socio_id:member.id});show(result?.message||`O convite foi colocado na fila para ${member.email}.`);resend.textContent='Email na fila';resend.classList.add('status-resend-queued');}catch(error){fail(error);resend.disabled=false;resend.textContent='Por ativar';}return;}const payment=e.target.closest('.manual-quota-open');if(payment)openManualQuota(payment.dataset.id);const number=e.target.closest('.member-number-open');if(number)editMemberNumber(number.dataset.id,number.dataset.number).catch(fail);});
     $('btn-export-members-excel')?.addEventListener('click',exportMembersExcel);
     bindClick('btn-send-overdue-selected',sendOverdueSelected); bindClick('btn-send-document',sendDocument); bindClick('btn-parse-pdf',parsePdf); bindClick('btn-import-pdf',importPdfRows); bindClick('btn-funlearn-pdf',importFunlearnPdf); bindClick('btn-funlearn-add',addFunlearnPoints); bindClick('btn-funlearn-remove',removeFunlearnPoints);
     setupAdminTabs();
