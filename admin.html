@@ -57,8 +57,7 @@
       <button id="tab-funlearn" class="admin-tab" data-panel="funlearn" type="button" role="tab" aria-selected="false" aria-controls="panel-funlearn">Fun&amp;Learn</button>
       <button id="tab-dr-arbitro" class="admin-tab" data-panel="dr-arbitro" type="button" role="tab" aria-selected="false" aria-controls="panel-dr-arbitro">Drº Árbitro</button>
       <button id="tab-questoes" class="admin-tab" data-panel="questoes" type="button" role="tab" aria-selected="false" aria-controls="panel-questoes">Questões</button>
-      <button id="tab-acoes" class="admin-tab" data-panel="acoes" type="button" role="tab" aria-selected="false" aria-controls="panel-acoes">Ações</button>
-      <button id="tab-plano-atividades" class="admin-tab" data-panel="plano-atividades" type="button" role="tab" aria-selected="false" aria-controls="panel-plano-atividades">Plano de Atividades</button>
+      <button id="tab-plano-atividades" class="admin-tab" data-panel="plano-atividades" type="button" role="tab" aria-selected="false" aria-controls="panel-plano-atividades">Ações e Plano</button>
     </div>
 
     <section id="panel-socios" class="admin-tab-panel active" role="tabpanel" aria-labelledby="tab-socios">
@@ -312,7 +311,56 @@ Núcleo de Árbitros de Futebol Marques Bom</textarea></label>
     </section>
 
 
-    <section id="panel-acoes" class="admin-tab-panel" role="tabpanel" aria-labelledby="tab-acoes">
+    <section id="panel-plano-atividades" class="admin-tab-panel" role="tabpanel" aria-labelledby="tab-plano-atividades">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div>
+            <span class="admin-badge">Plano de Atividades</span>
+            <h3>Importar atividades por Excel</h3>
+            <p class="admin-help">Colunas pela ordem: Mês, Data do evento, Nome do evento e Local. A importação acrescenta ou atualiza atividades, sem apagar as existentes nem os links de fotografias já associados.</p>
+          </div>
+          <span class="admin-badge">Excel</span>
+        </div>
+        <div class="admin-file">
+          <label>Ficheiro Excel
+            <input id="plano-excel-file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+          </label>
+          <p class="admin-import-note">A primeira folha é utilizada. A primeira linha pode conter cabeçalhos.</p>
+        </div>
+        <div class="admin-actions">
+          <button id="plano-excel-preview-btn" type="button" class="admin-small-btn primary">Validar Excel</button>
+          <button id="plano-excel-import-btn" type="button" class="admin-small-btn" disabled>Importar atividades</button>
+        </div>
+        <div id="plano-excel-summary" class="admin-selected-count"></div>
+        <div id="plano-excel-preview" class="admin-preview"></div>
+        <div id="plano-excel-result" class="admin-result" hidden aria-live="polite"></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <div>
+            <h3>Associar fotografias a uma atividade</h3>
+            <p class="admin-help">Seleciona uma atividade e cola o endereço do álbum. O link ficará disponível no Plano de Atividades público.</p>
+          </div>
+        </div>
+        <div class="admin-form-grid">
+          <label class="wide">Atividade
+            <select id="plano-atividade-select"><option value="">A carregar atividades…</option></select>
+          </label>
+          <label class="wide">Link das fotografias
+            <input id="plano-fotos-link" type="url" placeholder="https://...">
+          </label>
+        </div>
+        <div class="admin-actions">
+          <button id="plano-fotos-save" type="button" class="admin-small-btn primary" disabled>Guardar link</button>
+          <button id="plano-fotos-open" type="button" class="admin-small-btn" disabled>Abrir link</button>
+        </div>
+        <div id="plano-fotos-result" class="admin-result" hidden aria-live="polite"></div>
+        <div class="admin-subsection">
+          <h3>Atividades registadas</h3>
+          <div id="plano-atividades-list" class="admin-preview"><div class="admin-loading">A carregar…</div></div>
+        </div>
+      </div>
+    <section id="panel-acoes" class="acoes-embedded-panel" aria-label="Gestão de ações">
       <div id="acoes-admin-module" class="admin-card acoes-admin-card">
         <div class="admin-card-header">
           <div>
@@ -402,57 +450,7 @@ Núcleo de Árbitros de Futebol Marques Bom</textarea></label>
         </div>
       </div>
     </section>
-
-    <section id="panel-plano-atividades" class="admin-tab-panel" role="tabpanel" aria-labelledby="tab-plano-atividades">
-      <div class="admin-card">
-        <div class="admin-card-header">
-          <div>
-            <span class="admin-badge">Plano de Atividades</span>
-            <h3>Importar atividades por Excel</h3>
-            <p class="admin-help">Colunas pela ordem: Mês, Data do evento, Nome do evento e Local. A importação acrescenta ou atualiza atividades, sem apagar as existentes nem os links de fotografias já associados.</p>
-          </div>
-          <span class="admin-badge">Excel</span>
-        </div>
-        <div class="admin-file">
-          <label>Ficheiro Excel
-            <input id="plano-excel-file" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
-          </label>
-          <p class="admin-import-note">A primeira folha é utilizada. A primeira linha pode conter cabeçalhos.</p>
-        </div>
-        <div class="admin-actions">
-          <button id="plano-excel-preview-btn" type="button" class="admin-small-btn primary">Validar Excel</button>
-          <button id="plano-excel-import-btn" type="button" class="admin-small-btn" disabled>Importar atividades</button>
-        </div>
-        <div id="plano-excel-summary" class="admin-selected-count"></div>
-        <div id="plano-excel-preview" class="admin-preview"></div>
-        <div id="plano-excel-result" class="admin-result" hidden aria-live="polite"></div>
-      </div>
-      <div class="admin-card">
-        <div class="admin-card-header">
-          <div>
-            <h3>Associar fotografias a uma atividade</h3>
-            <p class="admin-help">Seleciona uma atividade e cola o endereço do álbum. O link ficará disponível no Plano de Atividades público.</p>
-          </div>
-        </div>
-        <div class="admin-form-grid">
-          <label class="wide">Atividade
-            <select id="plano-atividade-select"><option value="">A carregar atividades…</option></select>
-          </label>
-          <label class="wide">Link das fotografias
-            <input id="plano-fotos-link" type="url" placeholder="https://...">
-          </label>
-        </div>
-        <div class="admin-actions">
-          <button id="plano-fotos-save" type="button" class="admin-small-btn primary" disabled>Guardar link</button>
-          <button id="plano-fotos-open" type="button" class="admin-small-btn" disabled>Abrir link</button>
-        </div>
-        <div id="plano-fotos-result" class="admin-result" hidden aria-live="polite"></div>
-        <div class="admin-subsection">
-          <h3>Atividades registadas</h3>
-          <div id="plano-atividades-list" class="admin-preview"><div class="admin-loading">A carregar…</div></div>
-        </div>
-      </div>
-    </section>
+        </section>
 
     <section id="panel-questoes" class="admin-tab-panel" role="tabpanel" aria-labelledby="tab-questoes">
       <section id="admin-questoes-card" class="admin-card admin-questoes-card">
@@ -474,7 +472,7 @@ Núcleo de Árbitros de Futebol Marques Bom</textarea></label>
 <p>Email: <a href="mailto:nucleomarquesbom@gmail.com">nucleomarquesbom@gmail.com</a></p><p>Fundado em 1987</p><p class="rgpd-footer-link"><a href="rgpd.html">Proteção de Dados</a></p></div></footer>
 
 <script src="js/admin-config.js?v=20260905-admin1"></script>
-<script src="js/admin.js?v=20261204-plano1"></script>
+<script src="js/admin.js?v=20261204-acoes-plano1"></script>
 <script src="js/admin-import-socios-excel.js?v=20261203-skip-existing-number2" defer></script>
 <script src="js/admin-excel.js?v=20261016-sharedclient1" defer></script>
 <script src="js/admin-criar-socio.js?v=20261016-sharedclient1" defer></script>
@@ -482,7 +480,7 @@ Núcleo de Árbitros de Futebol Marques Bom</textarea></label>
 <script src="js/dr-arbitro.js?v=20261016-sharedclient1" defer></script>
 <script src="js/acoes-admin.js?v=20261016-maildiag2" defer></script>
 <script type="module" src="js/admin-questoes.js?v=20260905-admin1"></script>
-<script src="js/admin-runtime.js?v=20261204-plano1" defer></script>
+<script src="js/admin-runtime.js?v=20261204-acoes-plano1" defer></script>
 <script src="js/admin-plano-atividades.js?v=20261204-plano2" defer></script>
 <script src="js/mobile-nav.js?v=20261016-5" defer></script>
 </body>
