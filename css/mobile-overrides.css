@@ -234,3 +234,101 @@ footer a[href^="mailto:"] {
   white-space: nowrap !important;
 }
 
+/* LISTA DE SÓCIOS — modo compacto para caber no ecrã desktop */
+@media (min-width: 1000px) {
+  .admin-modern .admin-table-wrap,
+  #integrated-admin-host .admin-table-wrap {
+    overflow-x: hidden !important;
+  }
+
+  .admin-modern table.admin-table,
+  #integrated-admin-host table.admin-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+  }
+
+  .admin-modern .admin-table th,
+  .admin-modern .admin-table td,
+  #integrated-admin-host .admin-table th,
+  #integrated-admin-host .admin-table td {
+    padding: 6px 5px !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+
+  .admin-modern .admin-table th,
+  #integrated-admin-host .admin-table th {
+    font-size: 9px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .admin-modern .admin-table td:nth-child(1),
+  #integrated-admin-host .admin-table td:nth-child(1),
+  .admin-modern .admin-table th:nth-child(1),
+  #integrated-admin-host .admin-table th:nth-child(1) { width: 28px !important; }
+
+  .admin-modern .admin-table td:nth-child(2),
+  #integrated-admin-host .admin-table td:nth-child(2),
+  .admin-modern .admin-table th:nth-child(2),
+  #integrated-admin-host .admin-table th:nth-child(2) { width: 48px !important; }
+
+  .admin-modern .admin-table td:nth-child(3),
+  #integrated-admin-host .admin-table td:nth-child(3) { width: 15% !important; overflow: hidden; text-overflow: ellipsis; }
+
+  .admin-modern .admin-table td:nth-child(4),
+  #integrated-admin-host .admin-table td:nth-child(4) { width: 17% !important; overflow: hidden; text-overflow: ellipsis; }
+
+  .admin-modern .admin-table td:nth-child(5),
+  #integrated-admin-host .admin-table td:nth-child(5),
+  .admin-modern .admin-table td:nth-child(6),
+  #integrated-admin-host .admin-table td:nth-child(6) { width: 10% !important; }
+
+  .admin-modern .admin-table td:nth-child(7),
+  #integrated-admin-host .admin-table td:nth-child(7) { width: 9% !important; }
+
+  .admin-modern .admin-table td:nth-child(8),
+  #integrated-admin-host .admin-table td:nth-child(8) { width: 5% !important; }
+
+  .admin-modern .admin-table td:nth-child(9),
+  #integrated-admin-host .admin-table td:nth-child(9) { width: 9% !important; }
+
+  .admin-modern .admin-table td:nth-child(10),
+  #integrated-admin-host .admin-table td:nth-child(10) { width: 15% !important; }
+
+  .admin-modern .admin-table .member-actions,
+  #integrated-admin-host .admin-table .member-actions {
+    gap: 3px !important;
+    min-width: 0 !important;
+  }
+
+  .admin-modern .admin-table .member-actions .admin-small-btn,
+  #integrated-admin-host .admin-table .member-actions .admin-small-btn,
+  .admin-modern .admin-table .admin-permission-button,
+  #integrated-admin-host .admin-table .admin-permission-button {
+    padding: 5px 6px !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+
+  .admin-modern .admin-table .status-ok,
+  .admin-modern .admin-table .status-off,
+  .admin-modern .admin-table .admin-badge,
+  #integrated-admin-host .admin-table .status-ok,
+  #integrated-admin-host .admin-table .status-off,
+  #integrated-admin-host .admin-table .admin-badge {
+    padding: 3px 5px !important;
+    font-size: 9px !important;
+  }
+
+  .admin-modern .admin-table .quota-debt strong,
+  #integrated-admin-host .admin-table .quota-debt strong {
+    font-size: 10px !important;
+  }
+
+  .admin-modern .admin-table .quota-debt span,
+  #integrated-admin-host .admin-table .quota-debt span {
+    font-size: 9px !important;
+  }
+}
