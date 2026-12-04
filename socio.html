@@ -279,6 +279,35 @@
 </style>
 
     <link rel="stylesheet" href="css/mobile-overrides.css?v=20261016-4">
+<style id="naf-admin-no-word-break-fix">
+/* Administração integrada: manter palavras, títulos, botões e etiquetas numa só linha. */
+#integrated-admin-host .socio-admin-subtab,
+#integrated-admin-host .admin-small-btn,
+#integrated-admin-host .admin-card h2,
+#integrated-admin-host .admin-card h3,
+#integrated-admin-host .admin-card label,
+#integrated-admin-host .admin-card th,
+#integrated-admin-host .admin-card td,
+#integrated-admin-host .admin-badge,
+#integrated-admin-host .status-ok,
+#integrated-admin-host .status-off,
+#integrated-admin-host .admin-permission-button {
+  white-space: nowrap !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+#integrated-admin-host .admin-table-wrap,
+#integrated-admin-host .admin-preview,
+#integrated-admin-host .admin-excel-socios-preview { overflow-x:auto; }
+#integrated-admin-host p,
+#integrated-admin-host .admin-help,
+#integrated-admin-host .admin-inline-note {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  hyphens: none !important;
+}
+</style>
 </head>
 <body>
 
@@ -1209,32 +1238,4 @@
 <script src="js/mobile-nav.js?v=20261016-1" defer></script>
 </body>
 </html>
-<style id="naf-admin-no-word-break-fix">
-/* Administração integrada: manter palavras, títulos, botões e etiquetas numa só linha. */
-#integrated-admin-host .socio-admin-subtab,
-#integrated-admin-host .admin-small-btn,
-#integrated-admin-host .admin-card h2,
-#integrated-admin-host .admin-card h3,
-#integrated-admin-host .admin-card label,
-#integrated-admin-host .admin-card th,
-#integrated-admin-host .admin-card td,
-#integrated-admin-host .admin-badge,
-#integrated-admin-host .status-ok,
-#integrated-admin-host .status-off,
-#integrated-admin-host .admin-permission-button {
-  white-space: nowrap !important;
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-  hyphens: none !important;
-}
-#integrated-admin-host .admin-table-wrap,
-#integrated-admin-host .admin-preview,
-#integrated-admin-host .admin-excel-socios-preview { overflow-x:auto; }
-#integrated-admin-host p,
-#integrated-admin-host .admin-help,
-#integrated-admin-host .admin-inline-note {
-  word-break: normal !important;
-  overflow-wrap: normal !important;
-  hyphens: none !important;
-}
-</style>
+
