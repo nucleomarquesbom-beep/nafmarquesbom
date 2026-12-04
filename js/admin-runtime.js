@@ -12,6 +12,7 @@
   const sections = [
     ['socios', 'Sócios'],
     ['quotas', 'Quotas'],
+    ['admins', 'Administradores'],
     ['email', 'Email'],
     ['funlearn', 'Fun&Learn'],
     ['dr-arbitro', 'Drº Árbitro'],
@@ -56,7 +57,7 @@
     if (!host || !app) return false;
 
     const existingTabs = app.querySelector(':scope > .socio-admin-subtabs');
-    if (existingTabs && sections.every(([name]) => app.querySelector(`#integrated-admin-group-${name}`))) {
+    if (existingTabs && visibleSections.every(([name]) => app.querySelector(`#integrated-admin-group-${name}`))) {
       host.dataset.nafRuntimeReady = '1';
       return true;
     }
@@ -65,6 +66,9 @@
     for (const [name] of sections) {
       panels[name] = app.querySelector(`#panel-${name}`);
     }
+    // O painel Administradores só é exposto pelo admin.js após validar
+    // a sessão do administrador principal (RPC is_root_admin).
+    const visibleSections = sections.filter(([name]) => name !== 'admins' || (panels.admins && !panels.admins.hidden));
 
     const tabs = document.createElement('div');
     tabs.className = 'socio-admin-subtabs';
@@ -72,7 +76,7 @@
     tabs.setAttribute('aria-label', 'Secções da administração');
 
     const groups = {};
-    for (const [name, label] of sections) {
+    for (const [name, label] of visibleSections) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'socio-admin-subtab';
