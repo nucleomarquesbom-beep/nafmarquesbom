@@ -1570,3 +1570,14 @@ height:160px;
 
 .membro .foto-container img{object-fit:cover;object-position:50% 20%}.membro .foto-container img.foto-sem-deteccao{object-position:50% 20%;--foto-zoom:1.28}.membro .foto-container img.foto-enquadrada{object-position:var(--foto-x,50%) var(--foto-y,20%)}
 @media(max-width:700px){.historia-galeria,.historia-nota{display:none}.historia-intro:after{content:'A galeria histórica está disponível na versão desktop.';display:block;margin-top:18px;color:#777;font-size:14px}}
+
+
+/* CONTACTOS — manter o endereço de email numa única linha */
+.contacto-card a[href^="mailto:"] {
+    display: inline-block;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    font-size: clamp(12px, 1.15vw, 17px);
+    letter-spacing: -0.02em;
+}
