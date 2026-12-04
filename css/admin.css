@@ -203,7 +203,3 @@
 .status-resend:disabled{opacity:.65;cursor:wait;transform:none}
 .status-resend-queued{background:#e6f6ee!important;color:#18794e!important;cursor:default!important}
 
-/* Ações de gestão de sócios */
-.member-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.member-actions .member-remove-open{white-space:nowrap}
-.member-actions .member-remove-open:disabled{opacity:.65;cursor:wait}
