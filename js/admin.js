@@ -257,6 +257,7 @@
     $('btn-select-all')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=true);updateSelectedCount();});
     $('btn-clear-selection')?.addEventListener('click',()=>{document.querySelectorAll('.member-check').forEach(x=>x.checked=false);updateSelectedCount();});
     $('members-body')?.addEventListener('change',updateSelectedCount);
+    $('members-body')?.addEventListener('input',updateSelectedCount);
     $('btn-remove-selected')?.addEventListener('click',()=>{try{removeSelectedMember().catch(fail);}catch(error){fail(error);}});
     $('members-body')?.addEventListener('click',async e=>{const resend=e.target.closest('[data-resend-registration]');if(resend){const member=state.members.find(m=>String(m.id)===String(resend.dataset.resendRegistration));if(!member)return;resend.disabled=true;resend.textContent='A enviar…';try{const result=await invokeEdge('reenviar-registo',{socio_id:member.id});show(result?.message||`O convite foi colocado na fila para ${member.email}.`);resend.textContent='Email na fila';resend.classList.add('status-resend-queued');}catch(error){fail(error);resend.disabled=false;resend.textContent='Por ativar';}return;}const payment=e.target.closest('.manual-quota-open');if(payment)openManualQuota(payment.dataset.id);const number=e.target.closest('.member-number-open');if(number)editMemberNumber(number.dataset.id,number.dataset.number).catch(fail);});
     $('btn-export-members-excel')?.addEventListener('click',exportMembersExcel);
