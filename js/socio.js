@@ -464,7 +464,7 @@ async function loadIntegratedAdmin() {
         // Carregamos o CSS oficial da administração e mantemos a classe
         // admin-modern no contentor, para que o grafismo seja exatamente
         // o mesmo da página administrativa autónoma.
-        loadStylesheetOnce('css/admin.css?v=20260823-admin-final');
+        loadStylesheetOnce('css/admin.css?v=20261204-remove-member2');
         loadStylesheetOnce('css/acoes.css?v=20260823-admin-final');
         loadStylesheetOnce('css/acoes-admin.css?v=20260823-admin-final');
 
@@ -479,7 +479,7 @@ async function loadIntegratedAdmin() {
             await loadScriptOnce('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
         }
         await loadScriptOnce('js/admin-config.js?v=20260905-admin1');
-        await loadScriptOnce('js/admin.js?v=20261204-remove-member1');
+        await loadScriptOnce('js/admin.js?v=20261204-remove-member2');
         await loadScriptOnce('js/admin-plano-atividades.js?v=20261204-plano2');
         await loadScriptOnce('js/admin-criar-socio.js?v=20260905-admin1');
         await loadScriptOnce('js/admin-import-socios-excel.js?v=20261203-skip-existing-number2');
