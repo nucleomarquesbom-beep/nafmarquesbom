@@ -195,3 +195,10 @@
     overflow-wrap: normal;
     hyphens: none;
 }
+
+
+/* Estado clicável para reenviar o convite de registo */
+.status-resend{border:0;cursor:pointer;font:inherit;transition:background .15s ease,transform .15s ease}
+.status-resend:hover{background:#e5e5e5;transform:translateY(-1px)}
+.status-resend:disabled{opacity:.65;cursor:wait;transform:none}
+.status-resend-queued{background:#e6f6ee!important;color:#18794e!important;cursor:default!important}
