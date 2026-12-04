@@ -203,3 +203,26 @@
 .status-resend:disabled{opacity:.65;cursor:wait;transform:none}
 .status-resend-queued{background:#e6f6ee!important;color:#18794e!important;cursor:default!important}
 
+
+
+/* Ação isolada para remover o sócio selecionado */
+.admin-toolbar #btn-remove-selected{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:11px 18px;
+  background:#f8d7da;
+  color:#842029;
+  border:1px solid #e8aeb4;
+  font-weight:800;
+  white-space:nowrap;
+}
+.admin-toolbar #btn-remove-selected:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+  filter:grayscale(.25);
+}
+.admin-toolbar #btn-remove-selected:not(:disabled):hover{
+  background:#efbfc5;
+}
