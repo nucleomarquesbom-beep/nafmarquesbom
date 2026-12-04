@@ -6,6 +6,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Plano de Atividades | Núcleo de Árbitros de Futebol Marques Bom</title>
 <link href="css/style.css?v=20261016-mobile3" rel="stylesheet"/>
+<link href="css/plano-atividades-dinamico.css?v=20261204-1" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&amp;display=swap" rel="stylesheet"/>
     <link rel="stylesheet" href="css/mobile-overrides.css?v=20261016-5">
 </head>
@@ -38,142 +39,8 @@
 <section class="timeline-section">
 <div class="container">
 <h2 class="timeline-titulo">Época Desportiva <span id="epoca-desportiva">2026 / 2027</span></h2>
-<p class="timeline-subtitulo">Passe o rato sobre cada mês para consultar as atividades previstas.</p>
-<div class="timeline">
-<div class="linha"></div>
-<div class="mes">
-<div class="circulo">AGO</div>
-<div class="card-evento">
-<h3>Agosto</h3>
-<ul>
-<li>📅 Preparação da Nova Época</li>
-<li>🎓 Planeamento da Formação</li>
-<li>⚽ Regresso à Atividade</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">SET</div>
-<div class="card-evento">
-<h3>Setembro</h3>
-<ul>
-<li>📅 Assembleia Geral</li>
-<li>🎓 Formação Inicial</li>
-<li>⚽ Início da Época Desportiva</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">OUT</div>
-<div class="card-evento">
-<h3>Outubro</h3>
-<ul>
-<li>🎓 Sessão Técnica</li>
-<li>⚽ Observações</li>
-<li>📖 Reunião de Núcleo</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">NOV</div>
-<div class="card-evento">
-<h3>Novembro</h3>
-<ul>
-<li>🎓 Formação Contínua</li>
-<li>⚽ Observações</li>
-<li>🤝 Convívio Associativo</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">DEZ</div>
-<div class="card-evento">
-<h3>Dezembro</h3>
-<ul>
-<li>🎄 Jantar de Natal</li>
-<li>🎓 Sessão Técnica</li>
-<li>⚽ Atividade Regular</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">JAN</div>
-<div class="card-evento">
-<h3>Janeiro</h3>
-<ul>
-<li>⚽ Reunião Geral</li>
-<li>🎓 Formação Contínua</li>
-<li>📖 Análise da 1.ª volta</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">FEV</div>
-<div class="card-evento">
-<h3>Fevereiro</h3>
-<ul>
-<li>🎓 Sessão Técnica</li>
-<li>⚽ Observações</li>
-<li>👥 Reunião de Associados</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">MAR</div>
-<div class="card-evento">
-<h3>Março</h3>
-<ul>
-<li>⚽ Formação Específica</li>
-<li>🎓 Workshop</li>
-<li>📖 Reunião Técnica</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">ABR</div>
-<div class="card-evento">
-<h3>Abril</h3>
-<ul>
-<li>⚽ Sessão Técnica</li>
-<li>🎓 Formação Contínua</li>
-<li>👥 Convívio Associativo</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">MAI</div>
-<div class="card-evento">
-<h3>Maio</h3>
-<ul>
-<li>🏆 Gala do Núcleo</li>
-<li>⚽ Formação Final</li>
-<li>📖 Preparação da Época Seguinte</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">JUN</div>
-<div class="card-evento">
-<h3>Junho</h3>
-<ul>
-<li>⚽ Encerramento da Época</li>
-<li>🎓 Formação de Final de Época</li>
-<li>🏅 Homenagem aos Associados</li>
-</ul>
-</div>
-</div>
-<div class="mes">
-<div class="circulo">JUL</div>
-<div class="card-evento">
-<h3>Julho</h3>
-<ul>
-<li>☀️ Pausa Desportiva</li>
-<li>📅 Planeamento da Nova Época</li>
-<li>🤝 Convívio de Verão</li>
-</ul>
-</div>
-</div>
-</div>
+<p class="timeline-subtitulo">Consulte as atividades previstas e aceda aos álbuns fotográficos de cada evento.</p>
+<div id="plano-atividades-dinamico"><p class="timeline-subtitulo">A carregar atividades…</p></div>
 </div>
 </section>
 <footer>
@@ -196,37 +63,8 @@
 </p>
 </div>
 </footer>
-<script>
-(function () {
-    const timeline = document.querySelector('.timeline');
-    const meses = Array.from(document.querySelectorAll('.timeline .mes'));
-    const titulo = document.getElementById('epoca-desportiva');
-    if (!timeline || !meses.length) return;
+<script type="module" src="js/plano-atividades-public.js?v=20261204-1"></script>
 
-    const agora = new Date();
-    const mesAtual = agora.getMonth() + 1;
-    const anoAtual = agora.getFullYear();
-    const inicio = mesAtual >= 8 ? anoAtual : anoAtual - 1;
-
-    if (titulo) titulo.textContent = `${inicio} / ${inicio + 1}`;
-
-    const indiceAtual = mesAtual >= 8 ? mesAtual - 8 : mesAtual + 4;
-    const mesInicial = meses[indiceAtual] || meses[0];
-
-    function abrirMes(mes) {
-        meses.forEach(item => item.classList.remove('active'));
-        if (mes) mes.classList.add('active');
-    }
-
-    abrirMes(mesInicial);
-
-    meses.forEach(mes => {
-        mes.addEventListener('mouseenter', () => abrirMes(mes));
-    });
-
-    timeline.addEventListener('mouseleave', () => abrirMes(mesInicial));
-})();
-</script>
 <script src="js/mobile-nav.js?v=20261016-5" defer></script>
 </body>
 </html>
