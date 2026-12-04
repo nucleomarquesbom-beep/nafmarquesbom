@@ -124,3 +124,53 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-nav-toggle-lines span { transition: none; }
 }
+
+
+/* FIX FINAL — contactos e administração: evitar quebra dentro das palavras */
+.contacto-card a[href^="mailto:"],
+footer a[href^="mailto:"] {
+  display:inline-block !important;
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  hyphens:none !important;
+  font-size:clamp(11px, 1.05vw, 15px) !important;
+  letter-spacing:-.035em;
+}
+.admin-modern,
+.admin-modern * ,
+#integrated-admin-host,
+#integrated-admin-host * {
+  word-break:normal !important;
+  overflow-wrap:normal !important;
+  hyphens:none !important;
+}
+.admin-modern .admin-tabs,
+#integrated-admin-host .socio-admin-subtabs {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  max-width:100% !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  -webkit-overflow-scrolling:touch;
+}
+.admin-modern .admin-tab,
+.admin-modern .admin-small-btn,
+#integrated-admin-host .socio-admin-subtab,
+#integrated-admin-host .admin-small-btn,
+#integrated-admin-host .admin-badge,
+#integrated-admin-host .status-ok,
+#integrated-admin-host .status-off {
+  flex:0 0 auto !important;
+  white-space:nowrap !important;
+  word-break:keep-all !important;
+  overflow-wrap:normal !important;
+  hyphens:none !important;
+}
+.admin-modern .admin-table-wrap,
+#integrated-admin-host .admin-table-wrap,
+.admin-modern .admin-preview,
+#integrated-admin-host .admin-preview {
+  max-width:100% !important;
+  overflow-x:auto !important;
+}
