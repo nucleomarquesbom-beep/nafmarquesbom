@@ -189,6 +189,7 @@
         panel.classList.toggle('active',active);
         panel.hidden=!active;
       }
+      if(name==='plano-atividades') window.NAF_PLANO_ATIVIDADES_INIT?.();
     };
 
     for(const btn of tabs){
